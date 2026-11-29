@@ -329,6 +329,17 @@ class MainTest(unittest.TestCase):
         self.assertEqual(sent.call_count, 1)                  # 실패 안내 메일
         self.assertIn("실행 실패", sent.call_args[0][1])
 
+    def test_credential_shape_hides_values(self):
+        from tqqq_signal.app import _credential_shape
+        ok = _credential_shape(Settings(mail_from="sender@gmail.com", smtp_password="abcdefghijklmnop"))
+        self.assertIn("se***@gmail.com", ok)
+        self.assertIn("형식과 일치", ok)
+        self.assertNotIn("abcdefghijklmnop", ok)
+        bad = _credential_shape(Settings(mail_from="me@company.com", smtp_password="MyPass123!"))
+        self.assertIn("gmail.com 주소가 아님", bad)
+        self.assertIn("10자", bad)
+        self.assertNotIn("MyPass123!", bad)
+
     def test_main_requires_mail_settings(self):
         env = {"MAIL_FROM": "", "MAIL_TO": "", "SMTP_PASSWORD": "", "DRY_RUN": ""}
         with mock.patch.dict(os.environ, env), mock.patch("tqqq_signal.app.load_dotenv"):

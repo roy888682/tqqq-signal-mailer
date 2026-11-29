@@ -248,6 +248,8 @@ def main(argv: Optional[list] = None) -> int:
         error(f"Gmail 로그인 거절({exc.smtp_code}): {' '.join(reply.split())[:160]} — 보내는 주소(MAIL_FROM)와 그 계정의 "
               "앱 비밀번호(GitHub Secret 이름 GMAIL_APP_PASSWORD, 16자리)가 맞는지 다시 등록하세요. "
               "같은 계정 정보로는 실패 안내 메일도 보낼 수 없어 보내지 않았습니다.")
+        if settings is not None:
+            error("확인용(값 자체는 표시하지 않음): " + _credential_shape(settings))
         return 1
     except ConfigError as exc:
         error(f"설정 오류: {exc}")
@@ -262,6 +264,21 @@ def main(argv: Optional[list] = None) -> int:
         notify_failure(settings or _mail_only_settings(args), detail)
         return 1
     return 0
+
+
+def _credential_shape(settings: Settings) -> str:
+    """로그인 실패 진단: 주소는 가리고, 비밀번호는 길이·형식만 알려 줍니다(Gmail 앱 비밀번호는 영문 소문자 16자)."""
+    user = settings.smtp_username or settings.mail_from
+    pw = settings.smtp_password
+    if len(pw) == 16 and pw.isascii() and pw.isalpha() and pw.islower():
+        shape = "영문 소문자 16자(앱 비밀번호 형식과 일치)"
+    else:
+        kinds = [name for name, ok in (("대문자", any(c.isupper() for c in pw)), ("숫자", any(c.isdigit() for c in pw)),
+                                       ("기호", any(not c.isalnum() for c in pw)),
+                                       ("영문 외 문자", any(not c.isascii() for c in pw))) if ok]
+        shape = f"{len(pw)}자" + (f", {'·'.join(kinds)} 포함" if kinds else "") + " — 앱 비밀번호 형식(영문 소문자 16자)이 아님"
+    domain_note = "" if user.lower().endswith("@gmail.com") else " (gmail.com 주소가 아님)"
+    return f"로그인 주소 {mask_email(user)}{domain_note}, 비밀번호 {shape}"
 
 
 def _mail_only_settings(args: argparse.Namespace) -> Settings:
