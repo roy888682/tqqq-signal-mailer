@@ -55,6 +55,21 @@ def _open(settings, port: int) -> smtplib.SMTP:
     return server
 
 
+def _login(server: smtplib.SMTP, user: str, password: str) -> None:
+    """AUTH PLAIN 한 가지로만 로그인합니다.
+
+    smtplib.login() 은 PLAIN 이 실패하면 LOGIN 방식으로 다시 시도하는데, Gmail 은 첫 실패 뒤 연결을 끊어 버립니다.
+    그러면 진짜 원인(535 '주소·비밀번호 불일치')이 'Connection unexpectedly closed' 로 가려지므로,
+    PLAIN 만 써서 Gmail 의 실제 거절 사유가 SMTPAuthenticationError 로 드러나게 합니다.
+    """
+    server.ehlo_or_helo_if_needed()
+    if "PLAIN" in str(server.esmtp_features.get("auth", "")).upper().split():
+        server.user, server.password = user, password
+        server.auth("PLAIN", server.auth_plain)
+    else:
+        server.login(user, password)
+
+
 def send_email(settings, subject: str, text_body: str, html_body: str, attempts: int = 3,
                wait_seconds: float = 20.0, sleep: Callable = time.sleep, log: Callable = None) -> None:
     """메일을 보냅니다. 연결이 끊기는 일시적 오류는 포트를 바꿔 가며 attempts 번까지 다시 시도합니다."""
@@ -67,7 +82,7 @@ def send_email(settings, subject: str, text_body: str, html_body: str, attempts:
                 server = _open(settings, port)
                 with server:
                     stage = "로그인"
-                    server.login(settings.smtp_username or settings.mail_from, settings.smtp_password)
+                    _login(server, settings.smtp_username or settings.mail_from, settings.smtp_password)
                     stage = "발송"
                     server.send_message(msg)
                 return

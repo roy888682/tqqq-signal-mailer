@@ -163,6 +163,7 @@ class FakeSMTP:
     """smtplib.SMTP/SMTP_SSL 대역. script 에 포트별 동작을 넣습니다: 'ok' | 'drop-login' | 'drop-connect' | 'auth'."""
     script: dict = {}
     sent: list = []
+    esmtp_features: dict = {}        # AUTH 목록이 없으면 mailer 가 smtplib.login 경로를 씀
 
     def __init__(self, host, port, timeout=None, context=None):
         self.port = port
@@ -178,6 +179,9 @@ class FakeSMTP:
 
     def ehlo(self):
         return (250, b"ok")
+
+    def ehlo_or_helo_if_needed(self):
+        return None
 
     def starttls(self, context=None):
         return (220, b"ok")
@@ -223,6 +227,34 @@ class SendRetryTest(unittest.TestCase):
         self.assertIn("465번 포트 로그인 단계", text)
         self.assertIn("587번 포트 연결 단계", text)
         self.assertIn("GMAIL_APP_PASSWORD", text)
+
+    def test_plain_auth_surfaces_real_gmail_reason(self):
+        # Gmail 은 PLAIN 실패 뒤 연결을 끊으므로 PLAIN 하나만 써서 535 사유가 그대로 드러나야 함
+        import smtplib
+        from tqqq_signal.mailer import _login
+
+        class GmailLike:
+            esmtp_features = {"auth": " LOGIN PLAIN XOAUTH2"}
+            calls = []
+
+            def ehlo_or_helo_if_needed(self):
+                pass
+
+            def auth_plain(self, challenge=None):
+                return "x"
+
+            def auth(self, mechanism, obj, initial_response_ok=True):
+                self.calls.append(mechanism)
+                raise smtplib.SMTPAuthenticationError(535, b"5.7.8 Username and Password not accepted")
+
+            def login(self, user, password):
+                raise smtplib.SMTPServerDisconnected("Connection unexpectedly closed")
+
+        server = GmailLike()
+        with self.assertRaises(smtplib.SMTPAuthenticationError) as ctx:
+            _login(server, "sender@example.com", "wrong")
+        self.assertEqual(ctx.exception.smtp_code, 535)
+        self.assertEqual(server.calls, ["PLAIN"])
 
     def test_auth_error_is_not_retried(self):
         import smtplib

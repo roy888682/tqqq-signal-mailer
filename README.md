@@ -220,7 +220,8 @@ GitHub Actions에서는 Secrets(필수 3개)·Variables(선택)로, 로컬에서
 
 | 증상 | 확인할 것 |
 |---|---|
-| `Gmail 로그인에 실패했습니다` | 보내는 계정의 2단계 인증과 앱 비밀번호. 계정 비밀번호가 아니라 16자리 앱 비밀번호여야 합니다. |
+| `Gmail 로그인 거절(535): Username and Password not accepted` | Gmail이 보내는 주소나 앱 비밀번호를 거부한 것입니다. `MAIL_FROM`이 앱 비밀번호를 만든 그 Gmail 주소와 같은지, `GMAIL_APP_PASSWORD`가 계정 비밀번호가 아니라 16자리 앱 비밀번호인지 확인하고 Secret을 다시 등록(Update)하세요. 앱 비밀번호는 다시 볼 수 없으니, 모르면 https://myaccount.google.com/apppasswords 에서 새로 만드세요. |
+| `Connection unexpectedly closed` | 예전 버전에서는 비밀번호 거절이 이렇게 표시됐습니다. 지금 버전은 연결이 끊기면 465→587 포트를 바꿔 가며 세 번까지 다시 시도하고, 실패한 단계(연결·로그인·발송)를 알려 줍니다. |
 | `메일 발송에 필요한 설정이 없습니다` | Secrets 이름(`MAIL_FROM`, `MAIL_TO`, `GMAIL_APP_PASSWORD`) 오타 |
 | 8시가 지났는데 실행 기록이 없음 | 워크플로 파일이 기본 브랜치의 `.github/workflows/`에 있는지, Actions가 꺼져 있지 않은지, 예약 실행 지연(수십 분) 여부 |
 | `데이터 지연` 경고 | 시세 사이트 반영이 늦은 경우입니다. 잠시 뒤 Run workflow로 다시 실행하세요. |

@@ -243,8 +243,11 @@ def main(argv: Optional[list] = None) -> int:
         result = run(settings, now=args.now)
         if args.print_text and result.report is not None:
             _emit("\n" + result.report.text)
-    except smtplib.SMTPAuthenticationError:
-        error("Gmail 로그인에 실패했습니다. 보내는 계정의 2단계 인증과 앱 비밀번호(GMAIL_APP_PASSWORD)를 확인하세요.")
+    except smtplib.SMTPAuthenticationError as exc:
+        reply = exc.smtp_error.decode("utf-8", "replace") if isinstance(exc.smtp_error, bytes) else str(exc.smtp_error)
+        error(f"Gmail 로그인 거절({exc.smtp_code}): {' '.join(reply.split())[:160]} — 보내는 주소(MAIL_FROM)와 그 계정의 "
+              "앱 비밀번호(GitHub Secret 이름 GMAIL_APP_PASSWORD, 16자리)가 맞는지 다시 등록하세요. "
+              "같은 계정 정보로는 실패 안내 메일도 보낼 수 없어 보내지 않았습니다.")
         return 1
     except ConfigError as exc:
         error(f"설정 오류: {exc}")
