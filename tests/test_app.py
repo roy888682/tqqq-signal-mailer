@@ -159,6 +159,78 @@ class MailTest(unittest.TestCase):
         self.assertEqual([p.get_content_type() for p in parsed.iter_parts()], ["text/plain", "text/html"])
 
 
+class FakeSMTP:
+    """smtplib.SMTP/SMTP_SSL 대역. script 에 포트별 동작을 넣습니다: 'ok' | 'drop-login' | 'drop-connect' | 'auth'."""
+    script: dict = {}
+    sent: list = []
+
+    def __init__(self, host, port, timeout=None, context=None):
+        self.port = port
+        if self.script.get(port) == "drop-connect":
+            import smtplib
+            raise smtplib.SMTPServerDisconnected("Connection unexpectedly closed")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def ehlo(self):
+        return (250, b"ok")
+
+    def starttls(self, context=None):
+        return (220, b"ok")
+
+    def login(self, user, password):
+        import smtplib
+        action = self.script.get(self.port)
+        if action == "drop-login":
+            raise smtplib.SMTPServerDisconnected("Connection unexpectedly closed")
+        if action == "auth":
+            raise smtplib.SMTPAuthenticationError(535, b"bad credentials")
+
+    def send_message(self, msg):
+        FakeSMTP.sent.append((self.port, msg["Subject"]))
+
+
+class SendRetryTest(unittest.TestCase):
+    def setUp(self):
+        FakeSMTP.sent = []
+        self.settings = Settings(mail_from="sender@example.com", mail_to=["a@example.com"], smtp_password="x")
+        p1 = mock.patch("smtplib.SMTP_SSL", FakeSMTP)
+        p2 = mock.patch("smtplib.SMTP", FakeSMTP)
+        p1.start(), p2.start()
+        self.addCleanup(p1.stop)
+        self.addCleanup(p2.stop)
+
+    def send(self, script, **kw):
+        from tqqq_signal.mailer import send_email
+        FakeSMTP.script = script
+        waits = []
+        send_email(self.settings, "제목", "본문", "<p>본문</p>", sleep=waits.append, **kw)
+        return waits
+
+    def test_falls_back_to_587_when_465_drops(self):
+        self.send({465: "drop-login", 587: "ok"})
+        self.assertEqual(FakeSMTP.sent, [(587, "제목")])
+
+    def test_retries_then_reports_stage(self):
+        from tqqq_signal.mailer import MailSendError
+        with self.assertRaises(MailSendError) as ctx:
+            self.send({465: "drop-login", 587: "drop-connect"}, attempts=2, wait_seconds=1)
+        text = str(ctx.exception)
+        self.assertIn("465번 포트 로그인 단계", text)
+        self.assertIn("587번 포트 연결 단계", text)
+        self.assertIn("GMAIL_APP_PASSWORD", text)
+
+    def test_auth_error_is_not_retried(self):
+        import smtplib
+        with self.assertRaises(smtplib.SMTPAuthenticationError):
+            self.send({465: "auth", 587: "ok"})
+        self.assertEqual(FakeSMTP.sent, [])
+
+
 class ConfigTest(unittest.TestCase):
     def test_parse_holdings(self):
         self.assertEqual(parse_holdings("QQQ=10, qld:2.5;TQQQ=30"), {"QQQ": 10.0, "QLD": 2.5, "TQQQ": 30.0})

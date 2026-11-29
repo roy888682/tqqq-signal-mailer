@@ -142,7 +142,10 @@ def run(settings: Settings, now: Optional[datetime] = None, getter: Callable = h
     if settings.dry_run:
         log(f"[DRY RUN] 메일은 보내지 않았습니다. 결과 파일: {files[0]}")
         return RunResult(report, False, "dry run", files)
-    sender(settings, report.subject, report.text, report.html)
+    if sender is send_email:
+        send_email(settings, report.subject, report.text, report.html, log=warn)   # 재시도 과정을 로그에 남김
+    else:
+        sender(settings, report.subject, report.text, report.html)
     log(f"메일 발송 완료: {report.subject} → {', '.join(mask_email(a) for a in settings.mail_to)}")
     return RunResult(report, True, "", files)
 
@@ -191,7 +194,7 @@ def notify_failure(settings: Settings, error_text: str) -> None:
             "GitHub Actions의 Run workflow 버튼(또는 로컬 실행)으로 다시 시도하거나 README의 문제 해결 항목을 확인하세요.")
     html_body = "<pre style=\"font-family:inherit;white-space:pre-wrap\">" + text.replace("&", "&amp;").replace("<", "&lt;") + "</pre>"
     try:
-        send_email(settings, subject, text, html_body)
+        send_email(settings, subject, text, html_body, attempts=2, log=warn)
         log("실패 안내 메일을 보냈습니다.")
     except (smtplib.SMTPException, OSError) as exc:
         warn(f"실패 안내 메일도 보내지 못했습니다: {exc}")
