@@ -1,0 +1,2 @@
+# 외부 패키지가 필요 없습니다. Python 3.9 이상의 표준 라이브러리만 사용합니다.
+# (pip install -r requirements.txt 를 실행해도 아무것도 설치되지 않습니다.)

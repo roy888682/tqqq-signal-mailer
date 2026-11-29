@@ -1,0 +1,82 @@
+# TQQQ 매수 타이밍 일일 신호 메일
+# 한국 시간 화~토 오전 8시(= 미국 월~금 정규장 마감 후)에 QQQ·QLD·TQQQ 종가와 VXN을 모아
+# 200일 이격도·RSI(14)·VXN 결합 규칙으로 세 ETF 중 하나를 고르고, 선정 이유를 메일로 보냅니다.
+name: TQQQ Daily Signal
+
+on:
+  schedule:
+    # 분 시 일 월 요일(UTC 기준) → 월~금 23:00 UTC = 한국 화~토 08:00
+    # 한국은 서머타임이 없어 1년 내내 같은 시각입니다. 미국 서머타임과 관계없이 항상 장 마감 2~3시간 뒤입니다.
+    - cron: '0 23 * * 1-5'
+  workflow_dispatch:           # Actions 탭의 'Run workflow' 버튼으로 수동 실행(시험용)
+    inputs:
+      dry_run:
+        description: '메일을 보내지 않고 결과 파일만 만들기(시험용)'
+        type: boolean
+        default: false
+      as_of:
+        description: '과거 날짜 종가 기준으로 시험(YYYY-MM-DD, 비우면 최신 종가)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tqqq-daily-signal
+  cancel-in-progress: false
+
+jobs:
+  signal:
+    name: Collect closes, apply rules, send email
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      # 외부 패키지가 없어 설치 단계가 필요 없습니다(표준 라이브러리만 사용).
+      # 테스트의 가짜 신호가 실행 요약(Summary)·경고 표시에 섞이지 않도록 Actions 전용 변수를 빼고 실행합니다.
+      - name: Run unit tests
+        run: env -u GITHUB_ACTIONS -u GITHUB_STEP_SUMMARY python -m unittest discover -s tests
+
+      - name: Build signal and send email
+        env:
+          # 필수 Secrets (Settings → Secrets and variables → Actions → Secrets)
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}                 # 보내는 Gmail 주소
+          MAIL_TO: ${{ secrets.MAIL_TO }}                     # 받는 주소(쉼표로 여러 개)
+          SMTP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}    # Gmail 앱 비밀번호 16자리
+          # 선택 Variables (같은 화면의 Variables 탭). 비워 두면 기본값을 씁니다.
+          DCA_FREQUENCY: ${{ vars.DCA_FREQUENCY }}            # daily(기본) | weekly | monthly
+          DCA_AMOUNT: ${{ vars.DCA_AMOUNT }}                  # 적립 기준액 B(금액 표시용)
+          CURRENCY: ${{ vars.CURRENCY }}                      # 원(기본) | USD
+          RESERVE_BALANCE: ${{ vars.RESERVE_BALANCE }}        # 현재 대기자금 잔액(금액 표시용)
+          HOLDINGS: ${{ vars.HOLDINGS }}                      # 예: QQQ=10,QLD=20,TQQQ=35 (TQQQ 비중 상한 점검용)
+          RESERVE_USD: ${{ vars.RESERVE_USD }}                # 비중 계산용 대기자금(달러)
+          TQQQ_WEIGHT_CAP: ${{ vars.TQQQ_WEIGHT_CAP }}        # 예: 20 (= 20%)
+          SHORT_RATE_PCT: ${{ vars.SHORT_RATE_PCT }}          # 차입비용 계산용 단기금리(기본 3.9)
+          HOLIDAY_EMAIL: ${{ vars.HOLIDAY_EMAIL }}            # notify(기본) | skip
+          SENDER_NAME: ${{ vars.SENDER_NAME }}                # 보내는 사람 이름
+          HISTORY_YEARS: ${{ vars.HISTORY_YEARS }}            # 받아 올 과거 기간(기본 10년)
+          STALE_RETRIES: ${{ vars.STALE_RETRIES }}            # 최신 종가가 없을 때 다시 받는 횟수(기본 2)
+          STALE_WAIT_SECONDS: ${{ vars.STALE_WAIT_SECONDS }}  # 다시 받기 전 대기(기본 300초)
+          SMTP_HOST: ${{ vars.SMTP_HOST }}                    # 다른 메일 서버를 쓸 때만
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_USERNAME: ${{ vars.SMTP_USERNAME }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          AS_OF: ${{ inputs.as_of }}
+        run: python -m tqqq_signal
+
+      - name: Upload report files
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tqqq-signal-${{ github.run_number }}
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 30

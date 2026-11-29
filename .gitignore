@@ -1,0 +1,18 @@
+# 개인 설정(메일 주소·앱 비밀번호)
+.env
+
+# 실행 결과·로그
+reports/
+logs/
+
+# 파이썬
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 편집기·OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
