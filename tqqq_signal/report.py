@@ -4,7 +4,9 @@
 """
 from __future__ import annotations
 
+import base64
 import html
+import json
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from typing import Optional
@@ -62,6 +64,29 @@ class Report:
     text: str = ""
     html: str = ""
     data: dict = field(default_factory=dict)
+    app: dict = field(default_factory=dict)      # 'TQQQ 매수 신호' 앱이 메일에서 읽는 데이터
+
+
+# 메일 텍스트 파트 끝에 붙이는 앱 연동 데이터(JSON을 base64로 감쌈 → 메일 전달 과정의 공백 정리에도 안전)
+APP_BLOCK_BEGIN = "TQQQ-SIGNAL-DATA-V1-BEGIN"
+APP_BLOCK_END = "TQQQ-SIGNAL-DATA-V1-END"
+
+
+def encode_app_block(payload: dict) -> str:
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str).encode("utf-8")
+    b64 = base64.b64encode(raw).decode("ascii")
+    body = [b64[i:i + 76] for i in range(0, len(b64), 76)]
+    return "\n".join(["----- 앱 연동 데이터(TQQQ 매수 신호 앱이 읽는 부분입니다. 지우거나 고치지 마세요) -----",
+                      APP_BLOCK_BEGIN, *body, APP_BLOCK_END])
+
+
+def decode_app_block(text: str) -> Optional[dict]:
+    """메일 텍스트에서 앱 데이터 블록을 찾아 되돌립니다(시험·점검용, 앱도 같은 방식으로 읽음)."""
+    start, end = text.find(APP_BLOCK_BEGIN), text.find(APP_BLOCK_END)
+    if start < 0 or end < start:
+        return None
+    b64 = "".join(text[start + len(APP_BLOCK_BEGIN):end].split())
+    return json.loads(base64.b64decode(b64).decode("utf-8"))
 
 
 # ── 숫자 표시 ──────────────────────────────────────────────────────────────
@@ -178,9 +203,94 @@ def build_report(settings, session: cal.SessionInfo, market: MarketData, res: En
 
     report = Report(subject, summary, sections, warnings)
     report.data = _json_data(settings, session, market, res, rel, final, holdings, next_session)
+    report.app = _app_payload(report, res, rel, final, session, next_session, open_kst, orders, period_view)
     report.text = render_text(report)
     report.html = render_html(report)
     return report
+
+
+def _sections_json(sections: list) -> list:
+    out = []
+    for sec in sections:
+        blocks = []
+        for blk in sec.blocks:
+            if isinstance(blk, Table):
+                blocks.append({"t": "table", "h": blk.headers, "r": blk.rows, "n": blk.note})
+            elif isinstance(blk, list):
+                blocks.append({"t": "ul", "x": blk})
+            else:
+                blocks.append({"t": "h", "x": blk})
+        out.append({"title": sec.title, "blocks": blocks})
+    return out
+
+
+def _app_payload(report: Report, res: EngineResult, rel: Relationship, final: Final, session: cal.SessionInfo,
+                 next_session: date, open_kst: datetime, orders: str, period_view: bool) -> dict:
+    """앱 화면에 필요한 값. 금액·보유 수량·메일 주소는 넣지 않습니다(메일 본문과 같은 정보 범위)."""
+    p, b, a = res.params, res.bar, res.period.alloc
+    iso = lambda d: d.isoformat() if d else None  # noqa: E731
+    arm, tr = res.arm, res.trigger
+    cap = {"armed": arm is not None}
+    if arm is not None:
+        ratio = arm.post_max / arm.median if arm.median else None
+        cap.update({"arm_date": iso(arm.arm_date), "post_max": arm.post_max, "post_max_date": iso(arm.post_max_date),
+                    "median": arm.median, "ratio": ratio, "consumed": arm.consumed,
+                    "trigger_level": arm.post_max * p.vxn_trigger_ratio,
+                    "bucket": ("TQQQ" if ratio is not None and ratio >= p.spike_tqqq else
+                               "QQQ" if ratio is not None and ratio >= p.spike_qqq else None)})
+    if tr is not None and (b.d - tr.d).days <= 200:
+        cap["trigger"] = {"date": iso(tr.d), "ratio": tr.ratio, "target": tr.target, "canceled": iso(tr.canceled),
+                          "cancel_reason": tr.cancel_reason,
+                          "tranches": [{"n": t.n, "status": t.status, "signal_date": iso(t.signal_date),
+                                        "due_date": iso(t.due_date), "advanced": t.advanced} for t in tr.tranches]}
+    rc = res.recovery
+    recovery = None
+    if rc is not None and (b.d - rc.start).days <= 200:
+        recovery = {"start": iso(rc.start), "steps_done": rc.steps_done, "steps": p.recovery_steps,
+                    "step_dates": [iso(d) for d in rc.step_dates], "stopped": iso(rc.stopped)}
+    window = [e for e in res.events if (b.d - e.d).days <= 180 and e.kind != "시작"]
+    events = sorted([e for e in window if e.kind not in ROUTINE_EVENTS]
+                    + [e for e in window if e.kind in ROUTINE_EVENTS][-4:], key=lambda e: e.d)
+    prices = {}
+    for sym, q in rel.quotes.items():
+        prices[sym] = {"date": iso(q.d), "close": q.close, "change_pct": q.change_pct, "returns": q.returns}
+    return {
+        "v": 1,
+        "subject": report.subject,
+        "date": iso(b.d),
+        "generated_kst": session.now_kst.isoformat(timespec="minutes"),
+        "holiday": session.holiday if session.expected == b.d else None,
+        "pick": final.pick, "hold": final.hold, "basis": final.basis, "headline": report.summary.headline,
+        "state": res.state, "state_since": iso(res.state_since), "streak": res.streak, "streak_needed": res.streak_needed,
+        "m": a.m, "dest": a.dest, "binding": a.binding,
+        "frequency": res.frequency, "judge_date": iso(res.period.judge_date), "period_view": period_view,
+        "weights": final.weights, "orders": orders,
+        "next_session": iso(next_session), "open_kst": open_kst.strftime("%m/%d %H:%M"),
+        "alerts": report.summary.alerts, "warnings": report.warnings,
+        "ind": {"close": b.close, "sma": b.sma, "disp": b.disp, "rsi_d": b.rsi_d, "rsi_w": b.rsi_w,
+                "rsi_w_date": iso(b.rsi_w_date), "vxn": b.vxn, "vxn_date": iso(b.vxn_date), "vxn_sma": b.vxn_sma},
+        "verdicts": [{"key": v.key, "name": v.name, "mult": v.mult, "dest": v.dest, "zone": v.zone, "reason": v.reason}
+                     for v in res.today.verdicts],
+        "th": {"exit_below": p.exit_below, "entry_at": p.entry_at, "overheat": p.overheat,
+               "extreme": p.extreme_overheat, "weekly_rsi_confirm": p.weekly_rsi_confirm,
+               "rsi_floor": p.rsi_floor, "rsi_pullback_high": p.rsi_pullback_high,
+               "rsi_overheat": p.rsi_overheat, "rsi_extreme": p.rsi_extreme,
+               "vxn_full": p.vxn_full, "vxn_half": p.vxn_half, "vxn_qld": p.vxn_qld,
+               "vxn_arm": p.vxn_arm, "vxn_disarm": p.vxn_disarm},
+        "prices": prices,
+        "rel": {"cost_20d": rel.cost_20d, "cost_1y": rel.cost_1y, "implied_vol_20d": rel.implied_vol_20d,
+                "hv20": rel.hv20, "sigma": rel.sigma, "drag": rel.drag, "financing": rel.financing,
+                "kelly_3v2": rel.kelly_3v2, "kelly_2v1": rel.kelly_2v1, "tqqq_disp": rel.tqqq_disp,
+                "day_multiple": rel.day_multiple},
+        "cap": cap,
+        "recovery": recovery,
+        "watch": _section_watch(res).blocks[0],
+        "snapshots": [{"d": iso(s.d), "state": s.state, "disp": s.disp, "rsi_d": s.rsi_d, "vxn": s.vxn, "m": s.m,
+                       "dest": s.dest, "pick": s.pick, "hold": s.hold, "tags": s.tags} for s in res.snapshots[-15:]],
+        "events": [{"d": iso(e.d), "kind": e.kind, "text": e.text} for e in events],
+        "sections": _sections_json(report.sections),
+        "disclaimer": DISCLAIMER,
+    }
 
 
 def _headline(res: EngineResult, final: Final, period_view: bool) -> str:
@@ -700,6 +810,8 @@ def render_text(r: Report) -> str:
             else:
                 lines += ["", f"[{blk}]"]
     lines += ["", DISCLAIMER, ""]
+    if r.app:
+        lines += ["", encode_app_block(r.app), ""]
     return "\n".join(lines)
 
 

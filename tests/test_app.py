@@ -67,6 +67,23 @@ class RunTest(unittest.TestCase):
         self.assertIn("<html", html)
         self.assertNotIn("sender@example.com", text)              # 주소는 본문에 넣지 않음
 
+    def test_app_data_block_round_trip(self):
+        import re
+        from tqqq_signal.report import decode_app_block
+        settings = make_settings(self.tmp, dry_run=True)
+        result = run(settings, now=self.now, getter=FakeGetter(self.days, self.prices), sender=self.sender)
+        text = result.report.text
+        # Gmail 이 텍스트를 돌려줄 때처럼 연속 공백을 하나로 줄여도 그대로 읽혀야 함
+        squeezed = re.sub(r"[ \t]+", " ", text).replace("\n", "\r\n")
+        data = decode_app_block(squeezed)
+        self.assertEqual(data["v"], 1)
+        self.assertEqual(data["date"], self.days[-1].isoformat())
+        self.assertEqual(data["pick"], result.report.summary.pick)
+        self.assertEqual(set(data["prices"]), set(ETFS))
+        self.assertTrue(data["sections"] and data["snapshots"])
+        self.assertNotIn("example.com", json.dumps(data, ensure_ascii=False))     # 주소는 데이터에 없음
+        self.assertNotIn("TQQQ-SIGNAL-DATA", result.report.html)                 # 보이는 HTML 파트에는 넣지 않음
+
     def test_dry_run_does_not_send(self):
         settings = make_settings(self.tmp, dry_run=True)
         result = run(settings, now=self.now, getter=FakeGetter(self.days, self.prices), sender=self.sender)
