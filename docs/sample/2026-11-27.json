@@ -1,8 +1,14 @@
 {
   "date": "2026-11-27",
-  "generated_kst": "2026-11-30T07:41:54+09:00",
+  "generated_kst": "2026-12-25T08:55:18+09:00",
   "holiday": null,
   "next_session": "2026-11-30",
+  "recommendation": {
+    "title": "QQQ 추천 33%",
+    "percent": 33,
+    "similar_days": null,
+    "same_answer_days": null
+  },
   "pick": "QQQ",
   "hold": false,
   "pick_basis": "투매 확인 1차 투입일: 대기자금을 QQQ로 투입",
@@ -32,9 +38,9 @@
     "rsi_daily": 44.01283357054157,
     "rsi_weekly": 43.364060868367005,
     "rsi_weekly_week": "2026-11-27",
-    "vxn": 33.34,
+    "vxn": 33.27,
     "vxn_date": "2026-11-27",
-    "vxn_sma10": 35.617000000000004
+    "vxn_sma10": 35.611000000000004
   },
   "closes": {
     "QQQ": {
@@ -99,7 +105,7 @@
   "events_today": [
     {
       "kind": "발동",
-      "text": "VXN 33.34 ≤ 최고치 45.25×0.8, 10일선 35.62 아래: 투매 확인 발동(급등 배율 1.91 → QQQ로 3회 분할 투입)"
+      "text": "VXN 33.27 ≤ 최고치 45.25×0.8, 10일선 35.61 아래: 투매 확인 발동(급등 배율 1.91 → QQQ로 3회 분할 투입)"
     },
     {
       "kind": "1차 투입",

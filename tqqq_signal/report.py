@@ -1,6 +1,7 @@
 """메일 본문(HTML·텍스트)과 기록용 JSON 생성.
 
-같은 내용 구조(Section → 문단·목록·표)를 HTML과 텍스트로 각각 그려 두 형식의 내용이 어긋나지 않게 합니다.
+메일 본문은 easy.py 가 만든 쉬운 말(EasyMail)을 HTML과 텍스트로 각각 그립니다. 지표별 자세한 분석(Section → 문단·목록·표)은
+메일에 보이지 않고, 'TQQQ 매수 신호' 앱이 읽는 데이터 블록에만 담습니다.
 """
 from __future__ import annotations
 
@@ -13,12 +14,14 @@ from typing import Optional
 
 from . import market_calendar as cal
 from .analysis import Holdings, Relationship
+from .config import money
 from .data_sources import ETF_SYMBOLS, MarketData
+from .easy import GREEN, NOTHING, RED, YELLOW, EasyMail, build_easy
 from .strategy import (CANCELED, DAILY, FREQ_LABEL, MONTHLY, OFF, ON, PENDING, RESERVE, SIGNALED, WEEKLY, Bar,
                        EngineResult, Final, combine, disparity_verdict, finalize, rsi_verdict, rsi_zone,
                        vxn_verdict)
 
-PICK_COLOR = {"TQQQ": "#B42318", "QLD": "#B54708", "QQQ": "#175CD3", "HOLD": "#475467"}
+LIGHT_COLOR = {GREEN: ("#12B76A", "#027A48"), YELLOW: ("#FAC515", "#B54708"), RED: ("#F04438", "#B42318")}   # (불, 글자)
 ORDER = ("TQQQ", "QLD", "QQQ", RESERVE)
 
 DISCLAIMER = (
@@ -58,8 +61,9 @@ class Summary:
 @dataclass
 class Report:
     subject: str
-    summary: Summary
-    sections: list
+    easy: EasyMail       # 메일에 보이는 내용
+    summary: Summary     # 앱·실행 요약용
+    sections: list       # 앱용 자세한 분석
     warnings: list
     text: str = ""
     html: str = ""
@@ -104,14 +108,6 @@ def sp(x: Optional[float], digits: int = 1) -> str:
 
 def mult_text(m: float) -> str:
     return f"{m:g}배"
-
-
-def money(x: float, unit: str) -> str:
-    if unit in ("원", "KRW", "₩"):
-        return f"{x:,.0f}원"
-    if unit in ("$", "USD", "달러"):
-        return f"${x:,.2f}"
-    return f"{x:,.2f} {unit}"
 
 
 def weights_text(w: dict) -> str:
@@ -187,22 +183,13 @@ def build_report(settings, session: cal.SessionInfo, market: MarketData, res: En
         _section_data(settings, session, market, res),
     ]
 
-    tags = [x.kind for x in final.actions if x.kind.startswith(("투매 확인", "회복 확인"))]
-    today_kinds = [e.kind for e in res.events if e.d == b.d]
-    tags += [k for k in ("OFF→ON", "ON→OFF", "발동", "발동 취소", "경계 진입", "경계 해제") if k in today_kinds]
-    if final.cap_applied:
-        tags.append("TQQQ 비중 상한")
-    tag = "".join(f" · {t}" for t in tags[:3])
-    pick_label = f"{pick}(매수 보류·대기자금)" if hold else pick
-    if period_view:
-        pick_label += f"({cal.fmt_md(res.period.judge_date)} 판정 유지)"
-    if holiday_repeat:
-        subject = f"[TQQQ 신호] 미국 휴장({session.holiday}) · {cal.fmt_md(b.d)} 종가 기준 유지 · 선정 {pick_label}"
-    else:
-        subject = f"[TQQQ 신호] {cal.fmt_md(b.d)} 종가 · 선정 {pick_label} · {res.state} · m={a.m:g}{tag}"
+    easy = build_easy(settings, session, res, rel, final, warnings, open_kst, _next_judgment(b.d, res.frequency))
+    # 'TQQQ 매수 신호' 앱이 제목의 '[TQQQ 신호]'·날짜·'미국 휴장(이름)'으로 메일을 찾고 정리합니다.
+    holiday = f"미국 휴장({session.holiday}) · " if holiday_repeat else ""
+    subject = f"[TQQQ 신호] {holiday}{cal.fmt_md(b.d)} {easy.title}"
 
-    report = Report(subject, summary, sections, warnings)
-    report.data = _json_data(settings, session, market, res, rel, final, holdings, next_session)
+    report = Report(subject, easy, summary, sections, warnings)
+    report.data = _json_data(settings, session, market, res, rel, final, holdings, next_session, easy)
     report.app = _app_payload(report, res, rel, final, session, next_session, open_kst, orders, period_view)
     report.text = render_text(report)
     report.html = render_html(report)
@@ -734,13 +721,16 @@ def _section_data(settings, session: cal.SessionInfo, market: MarketData, res: E
 
 
 def _json_data(settings, session, market, res: EngineResult, rel: Relationship, final: Final, holdings,
-               next_session: date) -> dict:
+               next_session: date, easy: EasyMail) -> dict:
     b = res.bar
     return {
         "date": b.d.isoformat(),
         "generated_kst": session.now_kst.isoformat(timespec="seconds"),
         "holiday": session.holiday,
         "next_session": next_session.isoformat(),
+        "recommendation": {"title": easy.title, "percent": easy.percent,
+                           "similar_days": easy.sureness.days if easy.sureness else None,
+                           "same_answer_days": easy.sureness.same if easy.sureness else None},
         "pick": final.pick,
         "hold": final.hold,
         "pick_basis": final.basis,
@@ -769,49 +759,21 @@ def _json_data(settings, session, market, res: EngineResult, rel: Relationship, 
 
 
 # ── 렌더링 ─────────────────────────────────────────────────────────────────
-def _text_table(t: Table) -> list:
-    rows = [t.headers] + t.rows
-    widths = [max(_disp_width(str(r[i])) for r in rows) for i in range(len(t.headers))]
-    out = []
-    for k, r in enumerate(rows):
-        out.append(" | ".join(_pad(str(c), widths[i]) for i, c in enumerate(r)).rstrip())
-        if k == 0:
-            out.append("-+-".join("-" * wd for wd in widths))
-    if t.note:
-        out.append(f"* {t.note}")
-    return out
+PRICES_TITLE = "QQQ, QLD, TQQQ가 뭐예요?"
 
 
-def _disp_width(s: str) -> int:
-    return sum(2 if ord(ch) > 0x1100 and not (0x2000 <= ord(ch) <= 0x206F) else 1 for ch in s)
-
-
-def _pad(s: str, width: int) -> str:
-    return s + " " * max(0, width - _disp_width(s))
+def _meaning_title(m: EasyMail) -> str:
+    return "숫자는 왜 없나요?" if m.percent is None else f"{m.percent}%는 무슨 뜻이에요?"
 
 
 def render_text(r: Report) -> str:
-    s = r.summary
-    lines = [r.subject, "", "■ 오늘의 선정 ETF: " + (f"{s.pick} (규칙상 매수 보류·대기자금 적립)" if s.hold else s.pick),
-             s.headline, ""]
-    for k, v in s.lines:
-        lines.append(f"- {k}: {v}")
-    if s.alerts:
-        lines.append("")
-        for a in s.alerts:
-            lines.append(f"! {a}")
-    for sec in r.sections:
-        lines += ["", f"■ {sec.title}"]
-        for blk in sec.blocks:
-            if isinstance(blk, Table):
-                lines += _text_table(blk)
-            elif isinstance(blk, list):
-                lines += [f"- {x}" if not x.startswith("  ") else f"    {x.strip()}" for x in blk]
-            else:
-                lines += ["", f"[{blk}]"]
-    lines += ["", DISCLAIMER, ""]
-    if r.app:
-        lines += ["", encode_app_block(r.app), ""]
+    m = r.easy
+    lines = [r.subject, "", f"오늘의 답: {m.title}", m.summary, *(f"! {x}" for x in m.notices), m.asof, "", "■ 왜 그럴까요?"]
+    lines += [f"- {x.name} {x.color}{' (가장 큰 이유)' if x.main else ''}: {x.text}" for x in m.lights]
+    lines += [m.rule, "", "■ 오늘 할 일", *(f"- {x}" for x in m.todo), "", f"■ {m.change[0]}", m.change[1],
+              "", f"■ {_meaning_title(m)}", m.meaning, "", f"■ {PRICES_TITLE}"]
+    lines += [f"- {name}: {about} — {close}{f' ({move})' if move else ''}" for name, about, close, move in m.prices]
+    lines += ["", m.footer, "", "", encode_app_block(r.app), ""]
     return "\n".join(lines)
 
 
@@ -820,56 +782,49 @@ def _e(x) -> str:
 
 
 def render_html(r: Report) -> str:
-    s = r.summary
-    color = PICK_COLOR["HOLD"] if s.hold else PICK_COLOR.get(s.pick, "#101828")
-    css_td = "padding:6px 8px;border-bottom:1px solid #EAECF0;vertical-align:top;font-size:13px;"
-    css_th = "padding:6px 8px;border-bottom:2px solid #D0D5DD;text-align:left;font-size:12px;color:#475467;"
-    parts = [
+    m = r.easy
+    color = "#475467" if m.answer == NOTHING else "#175CD3"
+    head, _, number = m.title.rpartition(" ") if m.percent is not None else (m.title, "", "")
+    card = "background:#FFFFFF;border:1px solid #EAECF0;border-radius:14px;padding:18px 20px;margin-top:12px;"
+
+    def section(title: str, *body: str) -> str:
+        return f"<div style=\"font-size:18px;font-weight:700;margin-bottom:8px;\">{_e(title)}</div>" + "".join(body)
+
+    def text(x: str, style: str = "") -> str:
+        return f"<div style=\"font-size:16px;{style}\">{_e(x)}</div>"
+
+    def light(x) -> str:
+        lamp, ink = LIGHT_COLOR[x.color]
+        badge = ("<span style=\"margin-left:8px;padding:2px 8px;border-radius:999px;background:#F2F4F7;color:#344054;"
+                 "font-size:12px;\">가장 큰 이유</span>") if x.main else ""
+        return (f"<div style=\"margin:0 0 12px;\"><span style=\"display:inline-block;width:14px;height:14px;border-radius:50%;"
+                f"background:{lamp};vertical-align:-1px;\"></span> <b style=\"font-size:16px;\">{_e(x.name)}</b> "
+                f"<span style=\"font-size:14px;font-weight:600;color:{ink};\">{_e(x.color)}</span>{badge}{text(x.text)}</div>")
+
+    cell = "padding:8px 0;border-top:1px solid #EAECF0;vertical-align:top;"
+    small = "font-size:13px;color:#475467;"
+    prices = "".join(f"<tr><td style=\"{cell}font-size:15px;\"><b>{_e(name)}</b><div style=\"{small}\">{_e(about)}</div></td>"
+                     f"<td style=\"{cell}font-size:15px;text-align:right;white-space:nowrap;\">{_e(close)}"
+                     f"<div style=\"{small}\">{_e(move)}</div></td></tr>" for name, about, close, move in m.prices)
+    notices = "".join("<div style=\"margin-top:12px;padding:10px 12px;background:#FFFAEB;border:1px solid #FEDF89;border-radius:10px;"
+                      f"font-size:15px;color:#7A2E0E;\">{_e(x)}</div>" for x in m.notices)
+    return "".join([
         "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-        f"<title>{_e(r.subject)}</title></head>"
-        "<body style=\"margin:0;padding:0;background:#F2F4F7;\">"
-        "<div style=\"max-width:760px;margin:0 auto;padding:16px;font-family:'Apple SD Gothic Neo','Malgun Gothic',"
-        "'Noto Sans KR',Arial,sans-serif;color:#101828;line-height:1.6;\">",
-        "<div style=\"background:#FFFFFF;border:1px solid #EAECF0;border-radius:12px;padding:20px;\">",
-        "<div style=\"font-size:12px;color:#667085;\">TQQQ 매수 타이밍 일일 신호 · 200일 이격도 · RSI(14) · VXN 결합 규칙</div>",
-        "<div style=\"margin-top:10px;font-size:13px;color:#475467;\">오늘의 선정 ETF</div>",
-        f"<div style=\"font-size:34px;font-weight:700;color:{color};line-height:1.2;\">{_e(s.pick)}</div>"
-        + ("<div style=\"font-size:14px;font-weight:600;color:#475467;\">규칙상 이번 적립분은 매수 보류 · 대기자금 적립 "
-           "(세 ETF 중 상대적으로 덜 불리한 종목)</div>" if s.hold else ""),
-        f"<div style=\"margin-top:8px;font-size:15px;font-weight:600;\">{_e(s.headline)}</div>",
-        "<table role=\"presentation\" style=\"width:100%;border-collapse:collapse;margin-top:12px;\">",
-    ]
-    for k, v in s.lines:
-        parts.append(f"<tr><td style=\"{css_td}width:120px;color:#475467;white-space:nowrap;\">{_e(k)}</td>"
-                     f"<td style=\"{css_td}\">{_e(v)}</td></tr>")
-    parts.append("</table>")
-    for a in s.alerts:
-        parts.append("<div style=\"margin-top:10px;padding:10px 12px;background:#FFFAEB;border:1px solid #FEDF89;"
-                     f"border-radius:8px;font-size:13px;color:#7A2E0E;\">{_e(a)}</div>")
-    parts.append("</div>")
-    for sec in r.sections:
-        parts.append("<div style=\"background:#FFFFFF;border:1px solid #EAECF0;border-radius:12px;padding:16px 20px;margin-top:12px;\">")
-        parts.append(f"<h2 style=\"font-size:17px;margin:0 0 8px 0;\">{_e(sec.title)}</h2>")
-        for blk in sec.blocks:
-            if isinstance(blk, Table):
-                parts.append("<div style=\"overflow-x:auto;\"><table style=\"width:100%;border-collapse:collapse;\"><thead><tr>")
-                parts.extend(f"<th style=\"{css_th}\">{_e(h)}</th>" for h in blk.headers)
-                parts.append("</tr></thead><tbody>")
-                for row in blk.rows:
-                    parts.append("<tr>" + "".join(f"<td style=\"{css_td}\">{_e(c)}</td>" for c in row) + "</tr>")
-                parts.append("</tbody></table></div>")
-                if blk.note:
-                    parts.append(f"<div style=\"font-size:12px;color:#667085;margin:4px 0 8px;\">{_e(blk.note)}</div>")
-            elif isinstance(blk, list):
-                parts.append("<ul style=\"margin:4px 0 8px 18px;padding:0;font-size:14px;\">")
-                for x in blk:
-                    indent = "list-style:circle;margin-left:16px;" if x.startswith("  ") else ""
-                    parts.append(f"<li style=\"margin:3px 0;{indent}\">{_e(x.strip())}</li>")
-                parts.append("</ul>")
-            else:
-                parts.append(f"<div style=\"font-weight:700;font-size:14px;margin:10px 0 2px;\">{_e(blk)}</div>")
-        parts.append("</div>")
-    parts.append(f"<p style=\"font-size:11px;color:#667085;margin:14px 4px;\">{_e(DISCLAIMER)}</p>")
-    parts.append("</div></body></html>")
-    return "".join(parts)
+        f"<title>{_e(r.subject)}</title></head><body style=\"margin:0;padding:0;background:#F2F4F7;\">"
+        "<div style=\"max-width:560px;margin:0 auto;padding:12px;font-family:'Apple SD Gothic Neo','Malgun Gothic',"
+        "'Noto Sans KR',Arial,sans-serif;color:#101828;line-height:1.6;word-break:keep-all;\">",
+        f"<div style=\"{card}\"><div style=\"font-size:15px;color:#475467;\">오늘의 답</div>"
+        f"<div style=\"font-size:30px;font-weight:800;line-height:1.35;color:{color};\">{_e(head)} "
+        f"<span style=\"white-space:nowrap;\">{_e(number)}</span></div>"
+        f"<div style=\"margin-top:6px;font-size:18px;font-weight:600;\">{_e(m.summary)}</div>{notices}"
+        f"<div style=\"margin-top:10px;font-size:13px;color:#667085;\">{_e(m.asof)}</div></div>",
+        f"<div style=\"{card}\">" + section("왜 그럴까요?", *(light(x) for x in m.lights), text(m.rule, "font-weight:600;")) + "</div>",
+        f"<div style=\"{card}\">" + section("오늘 할 일", *(text(x, "margin-bottom:6px;") for x in m.todo))
+        + "<div style=\"height:14px;\"></div>" + section(m.change[0], text(m.change[1])) + "</div>",
+        f"<div style=\"{card}\">" + section(_meaning_title(m), text(m.meaning)) + "</div>",
+        f"<div style=\"{card}\">" + section(PRICES_TITLE, "<table role=\"presentation\" style=\"width:100%;border-collapse:collapse;\">"
+                                          f"{prices}</table>") + "</div>",
+        f"<p style=\"font-size:12px;color:#667085;margin:14px 6px;\">{_e(m.footer)}</p>",
+        "</div></body></html>",
+    ])

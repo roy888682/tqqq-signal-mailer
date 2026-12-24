@@ -1,118 +1,354 @@
-[TQQQ 신호] 11/27(금) 종가 · 선정 QQQ · OFF · m=0 · 투매 확인 1차 · 발동
+[TQQQ 신호] 11/27(금) QQQ 추천 33%
 
-■ 오늘의 선정 ETF: QQQ
-투매 확인 1차 투입일: 대기자금을 QQQ로 분할 투입합니다.
+오늘의 답: QQQ 추천 33%
+크게 흔들리던 시장이 가라앉기 시작했어요. 모아 둔 돈의 3분의 1로 QQQ를 사는 날이에요.
+! 지난번에는 ‘아무것도 추천하지 않음’이었는데, 오늘 바뀌었어요.
+11월 27일(금) 미국 시장이 끝났을 때의 값으로 계산했어요.
 
-- 기준 종가: 2026-11-27(금) 미국 정규장 마감
-- 추세 상태: OFF (2026-11-05(목)부터)
-- TQQQ 배수 m: 0배 · 감액분 → 대기자금
-- 이번 적립분 배분: 대기자금 100%
-- 다음 거래일 주문: 11/30(월) 미국 시가(한국 시간 11/30 23:30) — 이번 적립분 대기자금 100%; 투매 확인 1차: 대기자금의 1/3 → QQQ 100%
-- 핵심 수치: 이격도 95.2 · 일봉 RSI 44.0 · 주봉 RSI 43.4 · VXN 33.34
+■ 왜 그럴까요?
+- 방향 빨간불: QQQ 값이 지난 200일 평균보다 4.8% 낮아요. 아직 오를 힘이 약해요.
+- 속도 초록불: 너무 빨리 오르지도, 너무 빨리 떨어지지도 않아요.
+- 흔들림 빨간불 (가장 큰 이유): 크게 흔들렸던 시장이 가라앉고 있어요. 태풍이 지나가는 바다 같아요.
+‘방향’이 아직 빨간불이라 새 돈으로는 사지 않아요. 하지만 크게 흔들렸다가 가라앉을 때는, 모아 둔 돈만 세 번에 나눠 쓰기로 정해 두었어요.
 
-! 오늘 이벤트 · 발동: VXN 33.34 ≤ 최고치 45.25×0.8, 10일선 35.62 아래: 투매 확인 발동(급등 배율 1.91 → QQQ로 3회 분할 투입)
-! 오늘 이벤트 · 1차 투입: 투매 확인 1차: 다음 거래일 시가에 대기자금을 QQQ로 투입
+■ 오늘 할 일
+- 그동안 모아 둔 돈 → 3분의 1만 꺼내서 QQQ 사기 (세 번 중 첫 번째)
+- 단, 꺼내는 돈은 하루에 넣는 돈의 15배까지만
+- 새로 살 돈이 10,000원 있다면 → 사지 말고 그대로 모아 두기
+- 사는 때 → 11/30(월) 밤 11시 30분, 미국 시장이 열릴 때(한국 시간)
 
-■ 1. 세 ETF 종가와 가격 관계
-종목 | 종가(기준일)        | 전일 대비 | 1개월  | 3개월  | 1년
------+---------------------+-----------+--------+--------+------
-QQQ  | $650.99 (11/27(금)) | +2.69%    | -10.3% | -9.0%  | +7.4%
-QLD  | $71.75 (11/27(금))  | +5.28%    | -21.5% | -20.4% | +3.4%
-TQQQ | $48.85 (11/27(금))  | +7.88%    | -32.5% | -31.9% | -5.4%
-* 기간 수익률은 배당을 포함한 수정종가 기준입니다.
-- 그날 배율(ETF 수익률 ÷ QQQ 수익률): QLD 1.96배, TQQQ 2.93배 — 일일 2·3배 추종이 정상인지 확인하는 값입니다.
-- 최근 20거래일 사후 비용(실제 로그수익률 − 배율 × QQQ 로그수익률): QLD -2.40%p, TQQQ -6.63%p. TQQQ 값에서 역산한 연 실현변동성은 약 50%입니다(단기금리 3.9%·보수 반영).
-- 최근 1년 사후 비용: QLD -11.0%p, TQQQ -27.0%p — 이미 치른 변동성·차입 비용의 누적 기록이며 저절로 되돌아오지 않습니다.
-- 앞으로의 비용 예상: VXN 33.34 → 예상 변동성 σ ≈ 0.87×VXN = 29.0%. 연 변동성 비용(로그) TQQQ 3σ² ≈ 25.2%, QLD σ² ≈ 8.4%, 여기에 차입비용 TQQQ 2r ≈ 7.8%, QLD r ≈ 3.9%가 더해집니다 (QQQ 20일 실현변동성 47.9%).
-- 켈리 기준: 지금 변동성이 1년 내내 이어진다면 TQQQ가 QLD보다 유리하려면 연 초과 기대수익(μ−r)이 21.0% 이상, QLD가 QQQ보다 유리하려면 12.6% 이상이어야 합니다. VXN 구간 규칙(18·21·25)은 이 경계를 μ−r 연 6–8% 가정으로 환산한 값입니다.
-- 참고: TQQQ 자체 200일 이격도는 74.5입니다. TQQQ 이격도는 대략 QQQ 이격도의 세제곱에서 변동성·차입 비용만큼 낮아진 값이라 97·103·115 기준을 그대로 쓸 수 없습니다. 그래서 판정은 QQQ 이격도로만 합니다.
-- TQQQ ÷ QQQ³ 비율이 낮아졌다고 TQQQ가 '싸다'고 보지 않습니다. 그 비율은 이미 치른 비용의 기록일 뿐입니다.
+■ 새 돈으로는 언제 사요?
+QQQ가 $704까지(지금보다 8.2%) 오르고, 오르는 힘도 세지면, 그때 사요.
 
-■ 2. 지표별 판단
-지표            | 오늘 값                                   | 구간            | TQQQ 배수 | 감액분
-----------------+-------------------------------------------+-----------------+-----------+---------
-① 200일 이격도 | 95.2 (QQQ $650.99 ÷ 200일선 $683.69)      | 추세 이탈(OFF)  | 0배       | 대기자금
-② RSI(14)      | 일봉 44.0 · 주봉 43.4 (11/27(금) 주 마감) | 눌림(30–45)     | 1배       | —
-③ VXN          | 33.34 (10일선 35.62)                      | 고변동(25 이상) | 0배       | QQQ
-* 오늘 종가로 계산한 값입니다.
+■ 33%는 무슨 뜻이에요?
+모아 둔 돈 100원 중 33원만 쓴다는 뜻이에요. 돈을 벌 가능성이라는 뜻은 아니에요.
 
-[① 200일 이격도 — 추세 국면(ON/OFF)과 과열 감속]
-- 상태: OFF (2026-11-05(목)부터). OFF 국면(이격도 95.2)이라 TQQQ 신규 매수를 멈추고 몫을 대기자금으로 돌립니다.
-- ON 복귀 조건: 판정일 이격도 103 이상(QQQ $704.20 이상, 현재보다 +8.2%) + 주봉 RSI 60 이상(현재 43.4). 또는 이격도 103 이상이 연속 8주 판정되면 주봉 RSI와 관계없이 전환(현재 연속 0주).
-- 깊은 할인(이격도 90 미만 등)은 그 자체로 매수 신호가 아닙니다. OFF 국면의 TQQQ 매수는 VXN 투매 확인에 맡깁니다.
+■ QQQ, QLD, TQQQ가 뭐예요?
+- QQQ: 애플 같은 큰 회사 100곳을 담은 바구니 — $650.99 (2.7% 올랐어요)
+- QLD: 하루에 QQQ의 2배로 오르내려요 — $71.75 (5.3% 올랐어요)
+- TQQQ: 하루에 QQQ의 3배로 오르내려요 — $48.85 (7.9% 올랐어요)
 
-[② RSI(14) — 집행 시점, 과열 감속, 투매 중 매수 보류]
-- OFF 국면에서는 과열 감속을 쓰지 않습니다(이격도가 이미 0배). 일봉 30 미만이면 투매 확인 분할분 집행을 미룹니다.
-- 일봉 RSI 44.0: '눌림(30–45)' 구간입니다. RSI는 '과매도면 산다'가 아니라 '30 미만(투매 진행)이면 사지 않고 30 이상 마감을 확인한 뒤 산다'는 보호 장치로 씁니다.
-- 상승 다이버전스(최근 40거래일 종가 저점보다 낮은데 RSI는 5포인트 이상 높은 날)는 오늘 없습니다.
-- RSI는 Wilder 방식(TradingView와 같음)입니다. 국내 HTS의 단순합 방식은 30 미만이 더 자주 나오니 비교할 때 주의하세요.
+이 메일은 미리 정해 둔 규칙대로 컴퓨터가 계산한 결과예요. 꼭 사라는 뜻(투자 권유나 투자자문)이 아니고, 틀릴 수도 있어요. 특히 QLD와 TQQQ는 값이 크게 떨어져 돈을 많이 잃을 수 있어요. 마지막 결정은 본인이 해야 해요.
 
-[③ VXN — 변동성 수준에 따른 종목 선택과 공포 정점 포착]
-- VXN 33.34: 향후 1개월 변동성 비용 기준으로 1배(QQQ)가 유리한 고변동 구간입니다.
-- 구간 기준: 18 미만 TQQQ 1.0배 / 18–21 TQQQ·QLD 반씩 / 21–25 QLD / 25 이상 QQQ(OFF면 대기자금). 현재 VXN 33.34.
-- 투매 확인 경계 중: 11/20(금) 진입, 진입 후 최고 종가 45.25(11/20(금)). 발동선 = 최고치×0.8 = 36.20, VXN 10일선 35.62.
-- 급등 배율 = 최고치 45.25 ÷ 진입 직전 252거래일 중앙값 23.64 = 1.91 → 발동하면 QQQ (2.0 이상 TQQQ, 1.5–2.0 QQQ, 1.5 미만 투입 안 함).
-- 이번 경계에서는 이미 발동했습니다. VXN이 진입 후 최고치를 넘으면 발동을 취소하고 다시 기다립니다.
-- VXN이 25 미만으로 내려가면 경계를 해제합니다.
 
-■ 3. 결합 규칙 적용 과정과 오늘의 선정
-- 세 지표의 TQQQ 배수: ① 이격도 0배 · ② RSI 1배 · ③ VXN 0배 → 가장 낮은 값 m = 0배. 레버리지는 세 지표가 모두 동의할 때만 늘립니다.
-- 감액분 (1−m) = 100%: 최저 배수를 준 ① 200일 이격도, ③ VXN의 행선지 → 대기자금 (동률이면 대기자금 → QQQ → QLD 순).
-- TQQQ 비중 상한: 보유 수량(HOLDINGS)과 상한(TQQQ_WEIGHT_CAP)이 설정되지 않아 점검을 생략했습니다.
-- 선정: QQQ — 투매 확인 1차 투입일: 대기자금을 QQQ로 투입.
-행선지   | 적립액 B 대비 | 금액
----------+---------------+-----
-대기자금 | 100%          | —
-* 집행: 11/30(월) 미국 시가. 금액은 DCA_AMOUNT 를 설정하면 표시됩니다.
-
-[오늘 종가로 생긴 추가 집행]
-- 투매 확인 1차: 대기자금 A의 1/3 → QQQ 100%. 오늘 대기자금 잔액 A의 1/3(회당 최대 15B). 2·3차도 이 금액(A/3)으로 고정
-
-■ 4. 대기자금 운용(투매 확인·회복 확인)
-- 투매 확인 발동 2026-11-27(금): 경계 진입 11/20(금), 최고치 45.25, 급등 배율 1.91 → QQQ로 3회 분할 투입
-    1차: 11/27(금) 신호 → 다음 거래일 시가 집행
-    2차: 12/25(금) 이후 첫 적립일 예정 (상승 다이버전스가 나오면 앞당김)
-    3차: 앞 회차 집행 뒤 4주
-- 회당 금액: 1차 집행일 대기자금 잔액 A의 1/3, 단 회당 최대 15B (매일 적립이라 3주치 적립액에 해당하는 15B를 상한으로 씀).
-- 대기자금이 쌓이는 경우: OFF 국면의 적립분, 그리고 집행 시점에 일봉 RSI가 30 미만이라 사지 못한 TQQQ 몫. 풀리는 경로: VXN 투매 확인(OFF 중) 또는 회복 확인(OFF→ON).
-
-■ 5. 판단이 바뀌는 조건(다음에 볼 것)
-- 판정일 QQQ $704.20(이격도 103) 이상 + 주봉 RSI 60 이상(현재 43.4), 또는 이격도 103 이상 연속 8주(현재 0주) → ON 복귀(회복 확인).
-- VXN이 경계 진입 후 최고치 45.25를 넘으면 지금 발동을 취소하고 다시 발동을 기다립니다.
-- VXN 25 미만 마감 → 투매 확인 경계 해제.
-- 일봉 RSI 30 미만 마감이면 투매 확인 분할분 집행을 30 이상 마감까지 미룹니다.
-- VXN 구간(18·21·25)은 OFF 국면의 배분을 바꾸지 않습니다. ON으로 돌아온 뒤부터 다시 적용됩니다.
-
-■ 6. 최근 흐름
-날짜      | 상태 | 이격도 | VXN   | m | 선정      | 이벤트
-----------+------+--------+-------+---+-----------+----------------
-11/13(금) | OFF  | 99.7   | 29.38 | 0 | QQQ(보류) |
-11/16(월) | OFF  | 97.0   | 32.90 | 0 | QQQ(보류) |
-11/17(화) | OFF  | 96.2   | 34.44 | 0 | QQQ(보류) |
-11/18(수) | OFF  | 96.6   | 33.12 | 0 | QQQ(보류) |
-11/19(목) | OFF  | 94.4   | 36.48 | 0 | QQQ(보류) | 상승 다이버전스
-11/20(금) | OFF  | 89.1   | 45.25 | 0 | QQQ(보류) | 경계 진입
-11/23(월) | OFF  | 95.3   | 36.31 | 0 | QQQ(보류) |
-11/24(화) | OFF  | 93.4   | 36.42 | 0 | QQQ(보류) |
-11/25(수) | OFF  | 92.7   | 38.53 | 0 | QQQ(보류) |
-11/27(금) | OFF  | 95.2   | 33.34 | 0 | QQQ       | 발동, 1차 투입
-* 같은 규칙을 과거 종가에 적용한 결과입니다(m은 그날 적용 중인 TQQQ 배수).
-
-[최근 180일 이벤트]
-- 2026-11-05(목) ON→OFF: 이격도 95.1 < 97: 추세 이탈(OFF), TQQQ 신규 매수 중단
-- 2026-11-20(금) 경계 진입: VXN 45.25 ≥ 40: 투매 확인 경계 진입(직전 252거래일 중앙값 23.64)
-- 2026-11-27(금) 발동: VXN 33.34 ≤ 최고치 45.25×0.8, 10일선 35.62 아래: 투매 확인 발동(급등 배율 1.91 → QQQ로 3회 분할 투입)
-- 2026-11-27(금) 1차 투입: 투매 확인 1차: 다음 거래일 시가에 대기자금을 QQQ로 투입
-
-■ 7. 데이터와 계산 기준
-- QQQ: Yahoo Finance, 2514거래일 (2016-11-28 ~ 2026-11-27)
-- QLD: Yahoo Finance, 2514거래일 (2016-11-28 ~ 2026-11-27)
-- TQQQ: Yahoo Finance, 2514거래일 (2016-11-28 ~ 2026-11-27)
-- VXN: Cboe, 4331거래일 (2009-09-14 ~ 2026-11-27)
-- 적립·판정 주기: 매일(거래일 종가마다 판정) (DCA_FREQUENCY=daily)
-- 규칙 계산 시작일: 2017-09-13 (이후 종가를 처음부터 재생해 상태를 계산)
-- 실행 시각: 2026-11-30 07:41 KST (미국 동부 11/29 17:41 EST)
-- 이격도 = QQQ 종가 ÷ 200일 단순이동평균 × 100. RSI(14)는 Wilder 방식, 주봉은 그날까지 마감된 주의 마지막 거래일 종가 기준.
-- 규칙 원문: docs/strategy.md(QQQ·QLD·TQQQ 적립식 투자를 위한 TQQQ 매수 타이밍 보조지표 3선).
-
-면책 조항: 이 메일은 사용자가 정한 예시 규칙(200일 이격도·RSI·VXN 결합 규칙)을 공개 시세에 기계적으로 적용한 자동 계산 결과이며, 특정 금융상품의 매수·매도 권유나 개인의 재무 상황·투자 목적·위험 감내도를 고려한 투자자문이 아닙니다. 프로그램 작성자는 투자자문업 인가나 등록을 받은 전문가가 아닙니다. 규칙의 기준값은 과거 데이터와 수학적 도출에 근거한 예시 설계값으로 결합 규칙 전체는 백테스트로 검증되지 않았고, 과거 성과는 미래 수익을 보장하지 않으며, 무료 공개 데이터에는 오류·지연·누락이 있을 수 있습니다. QLD·TQQQ 같은 일일 리셋 레버리지 ETF는 변동성·차입 비용 때문에 기초지수가 제자리로 돌아와도 손실이 남을 수 있고 원금 대부분을 잃을 수 있으며, 해외 ETF 투자에는 환율·세금·거래 비용 위험이 더해집니다. 실제 투자 결정은 본인의 판단과 책임 아래 내리시고, 필요하면 공인된 투자 전문가와 상담하시기 바랍니다.
+----- 앱 연동 데이터(TQQQ 매수 신호 앱이 읽는 부분입니다. 지우거나 고치지 마세요) -----
+TQQQ-SIGNAL-DATA-V1-BEGIN
+eyJ2IjoxLCJzdWJqZWN0IjoiW1RRUVEg7Iug7Zi4XSAxMS8yNyjquIgpIFFRUSDstpTsspwgMzMl
+IiwiZGF0ZSI6IjIwMjYtMTEtMjciLCJnZW5lcmF0ZWRfa3N0IjoiMjAyNi0xMi0yNVQwODo1NSsw
+OTowMCIsImhvbGlkYXkiOm51bGwsInBpY2siOiJRUVEiLCJob2xkIjpmYWxzZSwiYmFzaXMiOiLt
+iKzrp6Qg7ZmV7J24IDHssKgg7Yis7J6F7J28OiDrjIDquLDsnpDquIjsnYQgUVFR66GcIO2IrOye
+hSIsImhlYWRsaW5lIjoi7Yis66ekIO2ZleyduCAx7LCoIO2IrOyeheydvDog64yA6riw7J6Q6riI
+7J2EIFFRUeuhnCDrtoTtlaAg7Yis7J6F7ZWp64uI64ukLiIsInN0YXRlIjoiT0ZGIiwic3RhdGVf
+c2luY2UiOiIyMDI2LTExLTA1Iiwic3RyZWFrIjowLCJzdHJlYWtfbmVlZGVkIjo4LCJtIjowLjAs
+ImRlc3QiOiLrjIDquLDsnpDquIgiLCJiaW5kaW5nIjpbIuKRoCAyMDDsnbwg7J206rKp64+EIiwi
+4pGiIFZYTiJdLCJmcmVxdWVuY3kiOiJkYWlseSIsImp1ZGdlX2RhdGUiOiIyMDI2LTExLTI3Iiwi
+cGVyaW9kX3ZpZXciOmZhbHNlLCJ3ZWlnaHRzIjp7IlRRUVEiOjAuMCwiUUxEIjowLjAsIlFRUSI6
+MC4wLCLrjIDquLDsnpDquIgiOjEuMH0sIm9yZGVycyI6IuydtOuyiCDsoIHrpr3rtoQg64yA6riw
+7J6Q6riIIDEwMCU7IO2IrOunpCDtmZXsnbggMeywqDog64yA6riw7J6Q6riI7J2YIDEvMyDihpIg
+UVFRIDEwMCUiLCJuZXh0X3Nlc3Npb24iOiIyMDI2LTExLTMwIiwib3Blbl9rc3QiOiIxMS8zMCAy
+MzozMCIsImFsZXJ0cyI6WyLsmKTripgg7J2067Kk7Yq4IMK3IOuwnOuPmTogVlhOIDMzLjI3IOKJ
+pCDstZzqs6DsuZggNDUuMjXDlzAuOCwgMTDsnbzshKAgMzUuNjEg7JWE656YOiDtiKzrp6Qg7ZmV
+7J24IOuwnOuPmSjquInrk7Eg67Cw7JyoIDEuOTEg4oaSIFFRUeuhnCAz7ZqMIOu2hO2VoCDtiKzs
+noUpIiwi7Jik64qYIOydtOuypO2KuCDCtyAx7LCoIO2IrOyehTog7Yis66ekIO2ZleyduCAx7LCo
+OiDri6TsnYwg6rGw656Y7J28IOyLnOqwgOyXkCDrjIDquLDsnpDquIjsnYQgUVFR66GcIO2IrOye
+hSJdLCJ3YXJuaW5ncyI6W10sImluZCI6eyJjbG9zZSI6NjUwLjk4OTk5MDIzNDM3NSwic21hIjo2
+ODMuNjg4MzQ5OTE0NTUwOCwiZGlzcCI6OTUuMjE3MzU4OTQ5NTQ3MzMsInJzaV9kIjo0NC4wMTI4
+MzM1NzA1NDE1NywicnNpX3ciOjQzLjM2NDA2MDg2ODM2NzAwNSwicnNpX3dfZGF0ZSI6IjIwMjYt
+MTEtMjciLCJ2eG4iOjMzLjI3LCJ2eG5fZGF0ZSI6IjIwMjYtMTEtMjciLCJ2eG5fc21hIjozNS42
+MTEwMDAwMDAwMDAwMDR9LCJ2ZXJkaWN0cyI6W3sia2V5IjoiZGlzcGFyaXR5IiwibmFtZSI6IuKR
+oCAyMDDsnbwg7J206rKp64+EIiwibXVsdCI6MC4wLCJkZXN0Ijoi64yA6riw7J6Q6riIIiwiem9u
+ZSI6Iuy2lOyEuCDsnbTtg4goT0ZGKSIsInJlYXNvbiI6Ik9GRiDqta3rqbQo7J206rKp64+EIDk1
+LjIp7J206528IFRRUVEg7Iug6recIOunpOyImOulvCDrqYjstpTqs6Ag66qr7J2EIOuMgOq4sOye
+kOq4iOycvOuhnCDrj4zrpr3ri4jri6QuIn0seyJrZXkiOiJyc2kiLCJuYW1lIjoi4pGhIFJTSSgx
+NCkiLCJtdWx0IjoxLjAsImRlc3QiOm51bGwsInpvbmUiOiLriIzrprwoMzDigJM0NSkiLCJyZWFz
+b24iOiJPRkYg6rWt66m07JeQ7ISc64qUIOqzvOyXtCDqsJDsho3snYQg7JOw7KeAIOyViuyKteuL
+iOuLpCjsnbTqsqnrj4TqsIAg7J2066+4IDDrsLApLiDsnbzrtIkgMzAg66+466eM7J2066m0IO2I
+rOunpCDtmZXsnbgg67aE7ZWg67aEIOynke2WieydhCDrr7jro7nri4jri6QuIn0seyJrZXkiOiJ2
+eG4iLCJuYW1lIjoi4pGiIFZYTiIsIm11bHQiOjAuMCwiZGVzdCI6IlFRUSIsInpvbmUiOiLqs6Dr
+s4Drj5koMjUg7J207IOBKSIsInJlYXNvbiI6IlZYTiAzMy4yNzog7Zal7ZuEIDHqsJzsm5Qg67OA
+64+Z7ISxIOu5hOyaqSDquLDspIDsnLzroZwgMeuwsChRUVEp6rCAIOycoOumrO2VnCDqs6Drs4Dr
+j5kg6rWs6rCE7J6F64uI64ukLiJ9XSwidGgiOnsiZXhpdF9iZWxvdyI6OTcuMCwiZW50cnlfYXQi
+OjEwMy4wLCJvdmVyaGVhdCI6MTE1LjAsImV4dHJlbWUiOjEyNS4wLCJ3ZWVrbHlfcnNpX2NvbmZp
+cm0iOjYwLjAsInJzaV9mbG9vciI6MzAuMCwicnNpX3B1bGxiYWNrX2hpZ2giOjQ1LjAsInJzaV9v
+dmVyaGVhdCI6NzUuMCwicnNpX2V4dHJlbWUiOjgwLjAsInZ4bl9mdWxsIjoxOC4wLCJ2eG5faGFs
+ZiI6MjEuMCwidnhuX3FsZCI6MjUuMCwidnhuX2FybSI6NDAuMCwidnhuX2Rpc2FybSI6MjUuMH0s
+InByaWNlcyI6eyJRUVEiOnsiZGF0ZSI6IjIwMjYtMTEtMjciLCJjbG9zZSI6NjUwLjk4OTk5MDIz
+NDM3NSwiY2hhbmdlX3BjdCI6Mi42OTExNDg1MTA5ODY5MDcsInJldHVybnMiOnsiMeqwnOyblCI6
+LTEwLjI4Mzc1OTY4NTg2Mjg1OCwiM+qwnOyblCI6LTkuMDM5NDk1ODk1MTY1MTM5LCIx64WEIjo3
+LjQxNjU2MDA3OTc4OTMyNX19LCJRTEQiOnsiZGF0ZSI6IjIwMjYtMTEtMjciLCJjbG9zZSI6NzEu
+NzUsImNoYW5nZV9wY3QiOjUuMjgyNDYyNzkzMTI4NTYyLCJyZXR1cm5zIjp7IjHqsJzsm5QiOi0y
+MS40OTAzMTgyNjA2NTc0OTIsIjPqsJzsm5QiOi0yMC40MDYxMTMyMDEyODIxNiwiMeuFhCI6My4z
+NzQ0NDkxMjM4MDcwNDR9fSwiVFFRUSI6eyJkYXRlIjoiMjAyNi0xMS0yNyIsImNsb3NlIjo0OC44
+NDk5OTg0NzQxMjEwOTQsImNoYW5nZV9wY3QiOjcuODg0Mjc1MTU2OTUxODkyLCJyZXR1cm5zIjp7
+IjHqsJzsm5QiOi0zMi40OTAzMjg0NjA4NTczODQsIjPqsJzsm5QiOi0zMS44Nzk2NTg1MjMzMDY5
+MDgsIjHrhYQiOi01LjM3MzU3MDM5MDQzNTEzNH19fSwicmVsIjp7ImNvc3RfMjBkIjp7IlFMRCI6
+LTIuMzk5NTQ5NTk5ODUwMjE3NCwiVFFRUSI6LTYuNjMyMjE3OTk3Njg0ODQ3fSwiY29zdF8xeSI6
+eyJRTEQiOi0xMC45OTAwNzExMzQ0NzM2NDEsIlRRUVEiOi0yNi45ODY1ODkwODQ4MDg2Mjh9LCJp
+bXBsaWVkX3ZvbF8yMGQiOjQ5Ljk3NTMwOTQ5NDA2NTUzLCJodjIwIjo0Ny44NjkwOTkwMzY4NDUw
+ODUsInNpZ21hIjoyOC45NDQ5MDAwMDAwMDAwMDgsImRyYWciOnsiVFFRUSI6MjUuMTM0MjE3MDgw
+MzAwMDE1LCJRTEQiOjguMzc4MDcyMzYwMTAwMDA0fSwiZmluYW5jaW5nIjp7IlRRUVEiOjcuOCwi
+UUxEIjozLjl9LCJrZWxseV8zdjIiOjIwLjk0NTE4MDkwMDI1MDAxLCJrZWxseV8ydjEiOjEyLjU2
+NzEwODU0MDE1MDAwOCwidHFxcV9kaXNwIjo3NC40OTk2MjI0NDE3ODg4MiwiZGF5X211bHRpcGxl
+Ijp7IlFMRCI6MS45NjI5MDQyNTI0NTc3MDUyLCJUUVFRIjoyLjkyOTcwNzM5NDIxNDg1MX19LCJj
+YXAiOnsiYXJtZWQiOnRydWUsImFybV9kYXRlIjoiMjAyNi0xMS0yMCIsInBvc3RfbWF4Ijo0NS4y
+NSwicG9zdF9tYXhfZGF0ZSI6IjIwMjYtMTEtMjAiLCJtZWRpYW4iOjIzLjY0LCJyYXRpbyI6MS45
+MTQxMjg1OTU2MDA2NzY4LCJjb25zdW1lZCI6dHJ1ZSwidHJpZ2dlcl9sZXZlbCI6MzYuMiwiYnVj
+a2V0IjoiUVFRIiwidHJpZ2dlciI6eyJkYXRlIjoiMjAyNi0xMS0yNyIsInJhdGlvIjoxLjkxNDEy
+ODU5NTYwMDY3NjgsInRhcmdldCI6IlFRUSIsImNhbmNlbGVkIjpudWxsLCJjYW5jZWxfcmVhc29u
+IjoiIiwidHJhbmNoZXMiOlt7Im4iOjEsInN0YXR1cyI6IuyLoO2YuCIsInNpZ25hbF9kYXRlIjoi
+MjAyNi0xMS0yNyIsImR1ZV9kYXRlIjoiMjAyNi0xMS0yNyIsImFkdmFuY2VkIjpmYWxzZX0seyJu
+IjoyLCJzdGF0dXMiOiLrjIDquLAiLCJzaWduYWxfZGF0ZSI6bnVsbCwiZHVlX2RhdGUiOm51bGws
+ImFkdmFuY2VkIjpmYWxzZX0seyJuIjozLCJzdGF0dXMiOiLrjIDquLAiLCJzaWduYWxfZGF0ZSI6
+bnVsbCwiZHVlX2RhdGUiOm51bGwsImFkdmFuY2VkIjpmYWxzZX1dfX0sInJlY292ZXJ5IjpudWxs
+LCJ3YXRjaCI6WyLtjJDsoJXsnbwgUVFRICQ3MDQuMjAo7J206rKp64+EIDEwMykg7J207IOBICsg
+7KO867SJIFJTSSA2MCDsnbTsg4Eo7ZiE7J6sIDQzLjQpLCDrmJDripQg7J206rKp64+EIDEwMyDs
+nbTsg4Eg7Jew7IaNIDjso7wo7ZiE7J6sIDDso7wpIOKGkiBPTiDrs7Xqt4Ao7ZqM67O1IO2Zleyd
+uCkuIiwiVlhO7J20IOqyveqzhCDsp4TsnoUg7ZuEIOy1nOqzoOy5mCA0NS4yNeulvCDrhJjsnLzr
+qbQg7KeA6riIIOuwnOuPmeydhCDst6jshoztlZjqs6Ag64uk7IucIOuwnOuPmeydhCDquLDri6Tr
+pr3ri4jri6QuIiwiVlhOIDI1IOuvuOunjCDrp4jqsJAg4oaSIO2IrOunpCDtmZXsnbgg6rK96rOE
+IO2VtOygnC4iLCLsnbzrtIkgUlNJIDMwIOuvuOunjCDrp4jqsJDsnbTrqbQg7Yis66ekIO2Zleyd
+uCDrtoTtlaDrtoQg7KeR7ZaJ7J2EIDMwIOydtOyDgSDrp4jqsJDquYzsp4Ag66+466O564uI64uk
+LiIsIlZYTiDqtazqsIQoMTjCtzIxwrcyNSnsnYAgT0ZGIOq1reuptOydmCDrsLDrtoTsnYQg67CU
+6r647KeAIOyViuyKteuLiOuLpC4gT07snLzroZwg64+M7JWE7JioIOuSpOu2gO2EsCDri6Tsi5wg
+7KCB7Jqp65Cp64uI64ukLiJdLCJzbmFwc2hvdHMiOlt7ImQiOiIyMDI2LTExLTA2Iiwic3RhdGUi
+OiJPRkYiLCJkaXNwIjo5Ni4zNTk3NDY1MjkzODIwMiwicnNpX2QiOjMxLjM3MDY5MjE3Nzk2NjMy
+LCJ2eG4iOjM0LjAyLCJtIjowLjAsImRlc3QiOiLrjIDquLDsnpDquIgiLCJwaWNrIjoiUVFRIiwi
+aG9sZCI6dHJ1ZSwidGFncyI6W119LHsiZCI6IjIwMjYtMTEtMDkiLCJzdGF0ZSI6Ik9GRiIsImRp
+c3AiOjk5LjczMjk0MDg0MzgyNDg2LCJyc2lfZCI6NDEuMzY2NjA2MzY5ODkyOCwidnhuIjoyOC45
+NywibSI6MC4wLCJkZXN0Ijoi64yA6riw7J6Q6riIIiwicGljayI6IlFRUSIsImhvbGQiOnRydWUs
+InRhZ3MiOltdfSx7ImQiOiIyMDI2LTExLTEwIiwic3RhdGUiOiJPRkYiLCJkaXNwIjo5OS4wMjMy
+NzAwNTU3MTk0LCJyc2lfZCI6NDAuMTI0MTI1NjQ1MjI1NjU0LCJ2eG4iOjI4LjU3LCJtIjowLjAs
+ImRlc3QiOiLrjIDquLDsnpDquIgiLCJwaWNrIjoiUVFRIiwiaG9sZCI6dHJ1ZSwidGFncyI6W119
+LHsiZCI6IjIwMjYtMTEtMTEiLCJzdGF0ZSI6Ik9GRiIsImRpc3AiOjEwMS4yNzE1Mjc2ODU0MTk3
+NCwicnNpX2QiOjQ2LjA2MTUwMzk5NDgwOTYzLCJ2eG4iOjI2Ljc0LCJtIjowLjAsImRlc3QiOiLr
+jIDquLDsnpDquIgiLCJwaWNrIjoiUVFRIiwiaG9sZCI6dHJ1ZSwidGFncyI6W119LHsiZCI6IjIw
+MjYtMTEtMTIiLCJzdGF0ZSI6Ik9GRiIsImRpc3AiOjEwMC45MDY2NzIxOTQ2MTU0MiwicnNpX2Qi
+OjQ1LjM3NTkwNzU0MjYwNDgsInZ4biI6MjguNTUsIm0iOjAuMCwiZGVzdCI6IuuMgOq4sOyekOq4
+iCIsInBpY2siOiJRUVEiLCJob2xkIjp0cnVlLCJ0YWdzIjpbXX0seyJkIjoiMjAyNi0xMS0xMyIs
+InN0YXRlIjoiT0ZGIiwiZGlzcCI6OTkuNjU1NzA5MjM5NDU1MTgsInJzaV9kIjo0Mi44MDUyNDk4
+NjUxOTQxNTYsInZ4biI6MjkuMzgsIm0iOjAuMCwiZGVzdCI6IuuMgOq4sOyekOq4iCIsInBpY2si
+OiJRUVEiLCJob2xkIjp0cnVlLCJ0YWdzIjpbXX0seyJkIjoiMjAyNi0xMS0xNiIsInN0YXRlIjoi
+T0ZGIiwiZGlzcCI6OTYuOTY4NDczMTY5NTU3MjMsInJzaV9kIjozNy43NTgzNDA4OTk3OTQwMywi
+dnhuIjozMi45LCJtIjowLjAsImRlc3QiOiLrjIDquLDsnpDquIgiLCJwaWNrIjoiUVFRIiwiaG9s
+ZCI6dHJ1ZSwidGFncyI6W119LHsiZCI6IjIwMjYtMTEtMTciLCJzdGF0ZSI6Ik9GRiIsImRpc3Ai
+Ojk2LjI0MzM4OTE5OTE3NTk0LCJyc2lfZCI6MzYuNTMwOTY3MjY3Mzk5NjQsInZ4biI6MzQuNDQs
+Im0iOjAuMCwiZGVzdCI6IuuMgOq4sOyekOq4iCIsInBpY2siOiJRUVEiLCJob2xkIjp0cnVlLCJ0
+YWdzIjpbXX0seyJkIjoiMjAyNi0xMS0xOCIsInN0YXRlIjoiT0ZGIiwiZGlzcCI6OTYuNTg4MDEz
+ODc0NDEzOCwicnNpX2QiOjM3LjY5NDIyNTg5ODg5MjY1NCwidnhuIjozMy4xMiwibSI6MC4wLCJk
+ZXN0Ijoi64yA6riw7J6Q6riIIiwicGljayI6IlFRUSIsImhvbGQiOnRydWUsInRhZ3MiOltdfSx7
+ImQiOiIyMDI2LTExLTE5Iiwic3RhdGUiOiJPRkYiLCJkaXNwIjo5NC40NDE2NDUxNjMzNDU1Niwi
+cnNpX2QiOjMzLjkxMDk0MjQ1NTU1OTg2LCJ2eG4iOjM2LjQ4LCJtIjowLjAsImRlc3QiOiLrjIDq
+uLDsnpDquIgiLCJwaWNrIjoiUVFRIiwiaG9sZCI6dHJ1ZSwidGFncyI6WyLsg4Hsirkg64uk7J20
+67KE7KCE7IqkIl19LHsiZCI6IjIwMjYtMTEtMjAiLCJzdGF0ZSI6Ik9GRiIsImRpc3AiOjg5LjA3
+Njk4NTIwMzE2OTk0LCJyc2lfZCI6MjYuNjMxOTExMTQ0Mjg0Mzg4LCJ2eG4iOjQ1LjI1LCJtIjow
+LjAsImRlc3QiOiLrjIDquLDsnpDquIgiLCJwaWNrIjoiUVFRIiwiaG9sZCI6dHJ1ZSwidGFncyI6
+WyLqsr3qs4Qg7KeE7J6FIl19LHsiZCI6IjIwMjYtMTEtMjMiLCJzdGF0ZSI6Ik9GRiIsImRpc3Ai
+Ojk1LjI4MTgzMTk1NDYwNzksInJzaV9kIjo0Mi4xODQ2MDgxNzM2Njg2NCwidnhuIjozNi4zMSwi
+bSI6MC4wLCJkZXN0Ijoi64yA6riw7J6Q6riIIiwicGljayI6IlFRUSIsImhvbGQiOnRydWUsInRh
+Z3MiOltdfSx7ImQiOiIyMDI2LTExLTI0Iiwic3RhdGUiOiJPRkYiLCJkaXNwIjo5My4zNzMxOTg4
+NzUyMDUzLCJyc2lfZCI6MzkuNDQ5ODI1Nzc1ODMyMzY2LCJ2eG4iOjM2LjQyLCJtIjowLjAsImRl
+c3QiOiLrjIDquLDsnpDquIgiLCJwaWNrIjoiUVFRIiwiaG9sZCI6dHJ1ZSwidGFncyI6W119LHsi
+ZCI6IjIwMjYtMTEtMjUiLCJzdGF0ZSI6Ik9GRiIsImRpc3AiOjkyLjc0Nzc2Mzk1NDUyNzk1LCJy
+c2lfZCI6MzguNTgxMTQwNTI0Nzk2ODgsInZ4biI6MzguNTQsIm0iOjAuMCwiZGVzdCI6IuuMgOq4
+sOyekOq4iCIsInBpY2siOiJRUVEiLCJob2xkIjp0cnVlLCJ0YWdzIjpbXX0seyJkIjoiMjAyNi0x
+MS0yNyIsInN0YXRlIjoiT0ZGIiwiZGlzcCI6OTUuMjE3MzU4OTQ5NTQ3MzMsInJzaV9kIjo0NC4w
+MTI4MzM1NzA1NDE1NywidnhuIjozMy4yNywibSI6MC4wLCJkZXN0Ijoi64yA6riw7J6Q6riIIiwi
+cGljayI6IlFRUSIsImhvbGQiOmZhbHNlLCJ0YWdzIjpbIuuwnOuPmSIsIjHssKgg7Yis7J6FIl19
+XSwiZXZlbnRzIjpbeyJkIjoiMjAyNi0xMS0wNSIsImtpbmQiOiJPTuKGkk9GRiIsInRleHQiOiLs
+nbTqsqnrj4QgOTUuMSA8IDk3OiDstpTshLgg7J207YOIKE9GRiksIFRRUVEg7Iug6recIOunpOyI
+mCDspJHri6gifSx7ImQiOiIyMDI2LTExLTIwIiwia2luZCI6IuqyveqzhCDsp4TsnoUiLCJ0ZXh0
+IjoiVlhOIDQ1LjI1IOKJpSA0MDog7Yis66ekIO2ZleyduCDqsr3qs4Qg7KeE7J6FKOyngeyghCAy
+NTLqsbDrnpjsnbwg7KSR7JWZ6rCSIDIzLjY0KSJ9LHsiZCI6IjIwMjYtMTEtMjciLCJraW5kIjoi
+67Cc64+ZIiwidGV4dCI6IlZYTiAzMy4yNyDiiaQg7LWc6rOg7LmYIDQ1LjI1w5cwLjgsIDEw7J28
+7ISgIDM1LjYxIOyVhOuemDog7Yis66ekIO2ZleyduCDrsJzrj5ko6riJ65OxIOuwsOycqCAxLjkx
+IOKGkiBRUVHroZwgM+2ajCDrtoTtlaAg7Yis7J6FKSJ9LHsiZCI6IjIwMjYtMTEtMjciLCJraW5k
+IjoiMeywqCDtiKzsnoUiLCJ0ZXh0Ijoi7Yis66ekIO2ZleyduCAx7LCoOiDri6TsnYwg6rGw656Y
+7J28IOyLnOqwgOyXkCDrjIDquLDsnpDquIjsnYQgUVFR66GcIO2IrOyehSJ9XSwic2VjdGlvbnMi
+Olt7InRpdGxlIjoiMS4g7IS4IEVURiDsooXqsIDsmYAg6rCA6rKpIOq0gOqzhCIsImJsb2NrcyI6
+W3sidCI6InRhYmxlIiwiaCI6WyLsooXrqqkiLCLsooXqsIAo6riw7KSA7J28KSIsIuyghOydvCDr
+jIDruYQiLCIx6rCc7JuUIiwiM+qwnOyblCIsIjHrhYQiXSwiciI6W1siUVFRIiwiJDY1MC45OSAo
+MTEvMjco6riIKSkiLCIrMi42OSUiLCItMTAuMyUiLCItOS4wJSIsIis3LjQlIl0sWyJRTEQiLCIk
+NzEuNzUgKDExLzI3KOq4iCkpIiwiKzUuMjglIiwiLTIxLjUlIiwiLTIwLjQlIiwiKzMuNCUiXSxb
+IlRRUVEiLCIkNDguODUgKDExLzI3KOq4iCkpIiwiKzcuODglIiwiLTMyLjUlIiwiLTMxLjklIiwi
+LTUuNCUiXV0sIm4iOiLquLDqsIQg7IiY7J2166Wg7J2AIOuwsOuLueydhCDtj6ztlajtlZwg7IiY
+7KCV7KKF6rCAIOq4sOykgOyeheuLiOuLpC4ifSx7InQiOiJ1bCIsIngiOlsi6re464KgIOuwsOyc
+qChFVEYg7IiY7J2166WgIMO3IFFRUSDsiJjsnbXrpaApOiBRTEQgMS45NuuwsCwgVFFRUSAyLjkz
+67CwIOKAlCDsnbzsnbwgMsK3M+uwsCDstpTsooXsnbQg7KCV7IOB7J247KeAIO2ZleyduO2VmOuK
+lCDqsJLsnoXri4jri6QuIiwi7LWc6re8IDIw6rGw656Y7J28IOyCrO2bhCDruYTsmqko7Iuk7KCc
+IOuhnOq3uOyImOydteuloCDiiJIg67Cw7JyoIMOXIFFRUSDroZzqt7jsiJjsnbXrpaApOiBRTEQg
+LTIuNDAlcCwgVFFRUSAtNi42MyVwLiBUUVFRIOqwkuyXkOyEnCDsl63sgrDtlZwg7JewIOyLpO2Y
+hOuzgOuPmeyEseydgCDslb0gNTAl7J6F64uI64ukKOuLqOq4sOq4iOumrCAzLjklwrfrs7TsiJgg
+67CY7JiBKS4iLCLstZzqt7wgMeuFhCDsgqztm4Qg67mE7JqpOiBRTEQgLTExLjAlcCwgVFFRUSAt
+MjcuMCVwIOKAlCDsnbTrr7gg7LmY66W4IOuzgOuPmeyEscK37LCo7J6FIOu5hOyaqeydmCDriITs
+oIEg6riw66Gd7J2066mwIOyggOygiOuhnCDrkJjrj4zslYTsmKTsp4Ag7JWK7Iq164uI64ukLiIs
+IuyVnuycvOuhnOydmCDruYTsmqkg7JiI7IOBOiBWWE4gMzMuMjcg4oaSIOyYiOyDgSDrs4Drj5ns
+hLEgz4Mg4omIIDAuODfDl1ZYTiA9IDI4LjklLiDsl7Ag67OA64+Z7ISxIOu5hOyaqSjroZzqt7gp
+IFRRUVEgM8+DwrIg4omIIDI1LjElLCBRTEQgz4PCsiDiiYggOC40JSwg7Jes6riw7JeQIOywqOye
+heu5hOyaqSBUUVFRIDJyIOKJiCA3LjglLCBRTEQgciDiiYggMy45JeqwgCDrjZTtlbTsp5Hri4jr
+i6QgKFFRUSAyMOydvCDsi6TtmITrs4Drj5nshLEgNDcuOSUpLiIsIuy8iOumrCDquLDspIA6IOyn
+gOq4iCDrs4Drj5nshLHsnbQgMeuFhCDrgrTrgrQg7J207Ja07KeE64uk66m0IFRRUVHqsIAgUUxE
+67O064ukIOycoOumrO2VmOugpOuptCDsl7Ag7LSI6rO8IOq4sOuMgOyImOydtSjOvOKIknIp7J20
+IDIwLjklIOydtOyDgSwgUUxE6rCAIFFRUeuztOuLpCDsnKDrpqztlZjroKTrqbQgMTIuNiUg7J20
+7IOB7J207Ja07JW8IO2VqeuLiOuLpC4gVlhOIOq1rOqwhCDqt5zsuZkoMTjCtzIxwrcyNSnsnYAg
+7J20IOqyveqzhOulvCDOvOKIknIg7JewIDbigJM4JSDqsIDsoJXsnLzroZwg7ZmY7IKw7ZWcIOqw
+kuyeheuLiOuLpC4iLCLssLjqs6A6IFRRUVEg7J6Q7LK0IDIwMOydvCDsnbTqsqnrj4TripQgNzQu
+NeyeheuLiOuLpC4gVFFRUSDsnbTqsqnrj4TripQg64yA6561IFFRUSDsnbTqsqnrj4TsnZgg7IS4
+7KCc6rOx7JeQ7IScIOuzgOuPmeyEscK37LCo7J6FIOu5hOyaqeunjO2BvCDrgq7slYTsp4Qg6rCS
+7J206528IDk3wrcxMDPCtzExNSDquLDspIDsnYQg6re464yA66GcIOyTuCDsiJgg7JeG7Iq164uI
+64ukLiDqt7jrnpjshJwg7YyQ7KCV7J2AIFFRUSDsnbTqsqnrj4TroZzrp4wg7ZWp64uI64ukLiIs
+IlRRUVEgw7cgUVFRwrMg67mE7Jyo7J20IOuCruyVhOyhjOuLpOqzoCBUUVFR6rCAICfsi7jri6Qn
+6rOgIOuztOyngCDslYrsirXri4jri6QuIOq3uCDruYTsnKjsnYAg7J2066+4IOy5mOuluCDruYTs
+mqnsnZgg6riw66Gd7J28IOu/kOyeheuLiOuLpC4iXX1dfSx7InRpdGxlIjoiMi4g7KeA7ZGc67OE
+IO2MkOuLqCIsImJsb2NrcyI6W3sidCI6InRhYmxlIiwiaCI6WyLsp4DtkZwiLCLsmKTripgg6rCS
+Iiwi6rWs6rCEIiwiVFFRUSDrsLDsiJgiLCLqsJDslaHrtoQiXSwiciI6W1si4pGgIDIwMOydvCDs
+nbTqsqnrj4QiLCI5NS4yIChRUVEgJDY1MC45OSDDtyAyMDDsnbzshKAgJDY4My42OSkiLCLstpTs
+hLgg7J207YOIKE9GRikiLCIw67CwIiwi64yA6riw7J6Q6riIIl0sWyLikaEgUlNJKDE0KSIsIuyd
+vOu0iSA0NC4wIMK3IOyjvOu0iSA0My40ICgxMS8yNyjquIgpIOyjvCDrp4jqsJApIiwi64iM66a8
+KDMw4oCTNDUpIiwiMeuwsCIsIuKAlCJdLFsi4pGiIFZYTiIsIjMzLjI3ICgxMOydvOyEoCAzNS42
+MSkiLCLqs6Drs4Drj5koMjUg7J207IOBKSIsIjDrsLAiLCJRUVEiXV0sIm4iOiLsmKTripgg7KKF
+6rCA66GcIOqzhOyCsO2VnCDqsJLsnoXri4jri6QuIn0seyJ0IjoiaCIsIngiOiLikaAgMjAw7J28
+IOydtOqyqeuPhCDigJQg7LaU7IS4IOq1reuptChPTi9PRkYp6rO8IOqzvOyXtCDqsJDsho0ifSx7
+InQiOiJ1bCIsIngiOlsi7IOB7YOcOiBPRkYgKDIwMjYtMTEtMDUo66qpKeu2gO2EsCkuIE9GRiDq
+ta3rqbQo7J206rKp64+EIDk1LjIp7J206528IFRRUVEg7Iug6recIOunpOyImOulvCDrqYjstpTq
+s6Ag66qr7J2EIOuMgOq4sOyekOq4iOycvOuhnCDrj4zrpr3ri4jri6QuIiwiT04g67O16reAIOyh
+sOqxtDog7YyQ7KCV7J28IOydtOqyqeuPhCAxMDMg7J207IOBKFFRUSAkNzA0LjIwIOydtOyDgSwg
+7ZiE7J6s67O064ukICs4LjIlKSArIOyjvOu0iSBSU0kgNjAg7J207IOBKO2YhOyerCA0My40KS4g
+65iQ64qUIOydtOqyqeuPhCAxMDMg7J207IOB7J20IOyXsOyGjSA47KO8IO2MkOygleuQmOuptCDs
+o7zrtIkgUlNJ7JmAIOq0gOqzhOyXhuydtCDsoITtmZgo7ZiE7J6sIOyXsOyGjSAw7KO8KS4iLCLq
+uYrsnYAg7ZWg7J24KOydtOqyqeuPhCA5MCDrr7jrp4wg65OxKeydgCDqt7gg7J6Q7LK066GcIOun
+pOyImCDsi6DtmLjqsIAg7JWE64uZ64uI64ukLiBPRkYg6rWt66m07J2YIFRRUVEg66ek7IiY64qU
+IFZYTiDtiKzrp6Qg7ZmV7J247JeQIOunoeq5geuLiOuLpC4iXX0seyJ0IjoiaCIsIngiOiLikaEg
+UlNJKDE0KSDigJQg7KeR7ZaJIOyLnOygkCwg6rO87Je0IOqwkOyGjSwg7Yis66ekIOykkSDrp6Ts
+iJgg67O066WYIn0seyJ0IjoidWwiLCJ4IjpbIk9GRiDqta3rqbTsl5DshJzripQg6rO87Je0IOqw
+kOyGjeydhCDsk7Dsp4Ag7JWK7Iq164uI64ukKOydtOqyqeuPhOqwgCDsnbTrr7ggMOuwsCkuIOyd
+vOu0iSAzMCDrr7jrp4zsnbTrqbQg7Yis66ekIO2ZleyduCDrtoTtlaDrtoQg7KeR7ZaJ7J2EIOuv
+uOujueuLiOuLpC4iLCLsnbzrtIkgUlNJIDQ0LjA6ICfriIzrprwoMzDigJM0NSknIOq1rOqwhOye
+heuLiOuLpC4gUlNJ64qUICfqs7zrp6Trj4TrqbQg7IKw64ukJ+qwgCDslYTri4jrnbwgJzMwIOuv
+uOunjCjtiKzrp6Qg7KeE7ZaJKeydtOuptCDsgqzsp4Ag7JWK6rOgIDMwIOydtOyDgSDrp4jqsJDs
+nYQg7ZmV7J247ZWcIOuSpCDsgrDri6Qn64qUIOuztO2YuCDsnqXsuZjroZwg7JSB64uI64ukLiIs
+IuyDgeyKuSDri6TsnbTrsoTsoITsiqQo7LWc6re8IDQw6rGw656Y7J28IOyiheqwgCDsoIDsoJDr
+s7Tri6Qg64Ku7J2A642wIFJTSeuKlCA17Y+s7J247Yq4IOydtOyDgSDrhpLsnYAg64KgKeuKlCDs
+mKTripgg7JeG7Iq164uI64ukLiIsIlJTSeuKlCBXaWxkZXIg67Cp7IudKFRyYWRpbmdWaWV37JmA
+IOqwmeydjCnsnoXri4jri6QuIOq1reuCtCBIVFPsnZgg64uo7Iic7ZWpIOuwqeyLneydgCAzMCDr
+r7jrp4zsnbQg642UIOyekOyjvCDrgpjsmKTri4gg67mE6rWQ7ZWgIOuVjCDso7zsnZjtlZjshLjs
+mpQuIl19LHsidCI6ImgiLCJ4Ijoi4pGiIFZYTiDigJQg67OA64+Z7ISxIOyImOykgOyXkCDrlLDr
+pbgg7KKF66qpIOyEoO2DneqzvCDqs7Xtj6wg7KCV7KCQIO2PrOywqSJ9LHsidCI6InVsIiwieCI6
+WyJWWE4gMzMuMjc6IO2Wpe2bhCAx6rCc7JuUIOuzgOuPmeyEsSDruYTsmqkg6riw7KSA7Jy866Gc
+IDHrsLAoUVFRKeqwgCDsnKDrpqztlZwg6rOg67OA64+ZIOq1rOqwhOyeheuLiOuLpC4iLCLqtazq
+sIQg6riw7KSAOiAxOCDrr7jrp4wgVFFRUSAxLjDrsLAgLyAxOOKAkzIxIFRRUVHCt1FMRCDrsJjs
+lKkgLyAyMeKAkzI1IFFMRCAvIDI1IOydtOyDgSBRUVEoT0ZG66m0IOuMgOq4sOyekOq4iCkuIO2Y
+hOyerCBWWE4gMzMuMjcuIiwi7Yis66ekIO2ZleyduCDqsr3qs4Qg7KSROiAxMS8yMCjquIgpIOyn
+hOyehSwg7KeE7J6FIO2bhCDstZzqs6Ag7KKF6rCAIDQ1LjI1KDExLzIwKOq4iCkpLiDrsJzrj5ns
+hKAgPSDstZzqs6DsuZjDlzAuOCA9IDM2LjIwLCBWWE4gMTDsnbzshKAgMzUuNjEuIiwi6riJ65Ox
+IOuwsOycqCA9IOy1nOqzoOy5mCA0NS4yNSDDtyDsp4TsnoUg7KeB7KCEIDI1MuqxsOuemOydvCDs
+pJHslZnqsJIgMjMuNjQgPSAxLjkxIOKGkiDrsJzrj5ntlZjrqbQgUVFRICgyLjAg7J207IOBIFRR
+UVEsIDEuNeKAkzIuMCBRUVEsIDEuNSDrr7jrp4wg7Yis7J6FIOyViCDtlagpLiIsIuydtOuyiCDq
+sr3qs4Tsl5DshJzripQg7J2066+4IOuwnOuPme2WiOyKteuLiOuLpC4gVlhO7J20IOynhOyehSDt
+m4Qg7LWc6rOg7LmY66W8IOuEmOycvOuptCDrsJzrj5nsnYQg7Leo7IaM7ZWY6rOgIOuLpOyLnCDq
+uLDri6Trpr3ri4jri6QuIiwiVlhO7J20IDI1IOuvuOunjOycvOuhnCDrgrTroKTqsIDrqbQg6rK9
+6rOE66W8IO2VtOygnO2VqeuLiOuLpC4iXX1dfSx7InRpdGxlIjoiMy4g6rKw7ZWpIOq3nOy5mSDs
+oIHsmqkg6rO87KCV6rO8IOyYpOuKmOydmCDshKDsoJUiLCJibG9ja3MiOlt7InQiOiJ1bCIsIngi
+Olsi7IS4IOyngO2RnOydmCBUUVFRIOuwsOyImDog4pGgIOydtOqyqeuPhCAw67CwIMK3IOKRoSBS
+U0kgMeuwsCDCtyDikaIgVlhOIDDrsLAg4oaSIOqwgOyepSDrgq7snYAg6rCSIG0gPSAw67CwLiDr
+oIjrsoTrpqzsp4DripQg7IS4IOyngO2RnOqwgCDrqqjrkZAg64+Z7J2Y7ZWgIOuVjOunjCDripjr
+pr3ri4jri6QuIiwi6rCQ7JWh67aEICgx4oiSbSkgPSAxMDAlOiDstZzsoIAg67Cw7IiY66W8IOyk
+gCDikaAgMjAw7J28IOydtOqyqeuPhCwg4pGiIFZYTuydmCDtlonshKDsp4Ag4oaSIOuMgOq4sOye
+kOq4iCAo64+Z66Wg7J2066m0IOuMgOq4sOyekOq4iCDihpIgUVFRIOKGkiBRTEQg7IicKS4iLCJU
+UVFRIOu5hOykkSDsg4HtlZw6IOuztOycoCDsiJjrn4koSE9MRElOR1Mp6rO8IOyDge2VnChUUVFR
+X1dFSUdIVF9DQVAp7J20IOyEpOygleuQmOyngCDslYrslYQg7KCQ6rKA7J2EIOyDneuete2WiOyK
+teuLiOuLpC4iLCLshKDsoJU6IFFRUSDigJQg7Yis66ekIO2ZleyduCAx7LCoIO2IrOyeheydvDog
+64yA6riw7J6Q6riI7J2EIFFRUeuhnCDtiKzsnoUuIl19LHsidCI6InRhYmxlIiwiaCI6WyLtlons
+hKDsp4AiLCLsoIHrpr3slaEgQiDrjIDruYQiLCLquIjslaEiXSwiciI6W1si64yA6riw7J6Q6riI
+IiwiMTAwJSIsIuKAlCJdXSwibiI6Iuynke2WiTogMTEvMzAo7JuUKSDrr7jqta0g7Iuc6rCALiDq
+uIjslaHsnYAgRENBX0FNT1VOVCDrpbwg7ISk7KCV7ZWY66m0IO2RnOyLnOuQqeuLiOuLpC4ifSx7
+InQiOiJoIiwieCI6IuyYpOuKmCDsooXqsIDroZwg7IOd6ri0IOy2lOqwgCDsp5HtlokifSx7InQi
+OiJ1bCIsIngiOlsi7Yis66ekIO2ZleyduCAx7LCoOiDrjIDquLDsnpDquIggQeydmCAxLzMg4oaS
+IFFRUSAxMDAlLiDsmKTripgg64yA6riw7J6Q6riIIOyelOyVoSBB7J2YIDEvMyjtmozri7kg7LWc
+64yAIDE1QikuIDLCtzPssKjrj4Qg7J20IOq4iOyVoShBLzMp7Jy866GcIOqzoOyglSJdfV19LHsi
+dGl0bGUiOiI0LiDrjIDquLDsnpDquIgg7Jq07JqpKO2IrOunpCDtmZXsnbjCt+2ajOuztSDtmZXs
+nbgpIiwiYmxvY2tzIjpbeyJ0IjoidWwiLCJ4IjpbIu2IrOunpCDtmZXsnbgg67Cc64+ZIDIwMjYt
+MTEtMjco6riIKTog6rK96rOEIOynhOyehSAxMS8yMCjquIgpLCDstZzqs6DsuZggNDUuMjUsIOq4
+ieuTsSDrsLDsnKggMS45MSDihpIgUVFR66GcIDPtmowg67aE7ZWgIO2IrOyehSIsIiAgMeywqDog
+MTEvMjco6riIKSDsi6DtmLgg4oaSIOuLpOydjCDqsbDrnpjsnbwg7Iuc6rCAIOynke2WiSIsIiAg
+MuywqDogMTIvMjUo6riIKSDsnbTtm4Qg7LKrIOyggeumveydvCDsmIjsoJUgKOyDgeyKuSDri6Ts
+nbTrsoTsoITsiqTqsIAg64KY7Jik66m0IOyVnuuLueq5gCkiLCIgIDPssKg6IOyVniDtmozssKgg
+7KeR7ZaJIOuSpCA07KO8Iiwi7ZqM64u5IOq4iOyVoTogMeywqCDsp5Htlonsnbwg64yA6riw7J6Q
+6riIIOyelOyVoSBB7J2YIDEvMywg64uoIO2ajOuLuSDstZzrjIAgMTVCICjrp6Tsnbwg7KCB66a9
+7J206528IDPso7zsuZgg7KCB66a97JWh7JeQIO2VtOuLue2VmOuKlCAxNULrpbwg7IOB7ZWc7Jy8
+66GcIOyUgCkuIiwi64yA6riw7J6Q6riI7J20IOyMk+ydtOuKlCDqsr3smrA6IE9GRiDqta3rqbTs
+nZgg7KCB66a967aELCDqt7jrpqzqs6Ag7KeR7ZaJIOyLnOygkOyXkCDsnbzrtIkgUlNJ6rCAIDMw
+IOuvuOunjOydtOudvCDsgqzsp4Ag66q77ZWcIFRRUVEg66qrLiDtkoDrpqzripQg6rK966GcOiBW
+WE4g7Yis66ekIO2ZleyduChPRkYg7KSRKSDrmJDripQg7ZqM67O1IO2ZleyduChPRkbihpJPTiku
+Il19XX0seyJ0aXRsZSI6IjUuIO2MkOuLqOydtCDrsJTrgIzripQg7KGw6rG0KOuLpOydjOyXkCDr
+s7wg6rKDKSIsImJsb2NrcyI6W3sidCI6InVsIiwieCI6WyLtjJDsoJXsnbwgUVFRICQ3MDQuMjAo
+7J206rKp64+EIDEwMykg7J207IOBICsg7KO867SJIFJTSSA2MCDsnbTsg4Eo7ZiE7J6sIDQzLjQp
+LCDrmJDripQg7J206rKp64+EIDEwMyDsnbTsg4Eg7Jew7IaNIDjso7wo7ZiE7J6sIDDso7wpIOKG
+kiBPTiDrs7Xqt4Ao7ZqM67O1IO2ZleyduCkuIiwiVlhO7J20IOqyveqzhCDsp4TsnoUg7ZuEIOy1
+nOqzoOy5mCA0NS4yNeulvCDrhJjsnLzrqbQg7KeA6riIIOuwnOuPmeydhCDst6jshoztlZjqs6Ag
+64uk7IucIOuwnOuPmeydhCDquLDri6Trpr3ri4jri6QuIiwiVlhOIDI1IOuvuOunjCDrp4jqsJAg
+4oaSIO2IrOunpCDtmZXsnbgg6rK96rOEIO2VtOygnC4iLCLsnbzrtIkgUlNJIDMwIOuvuOunjCDr
+p4jqsJDsnbTrqbQg7Yis66ekIO2ZleyduCDrtoTtlaDrtoQg7KeR7ZaJ7J2EIDMwIOydtOyDgSDr
+p4jqsJDquYzsp4Ag66+466O564uI64ukLiIsIlZYTiDqtazqsIQoMTjCtzIxwrcyNSnsnYAgT0ZG
+IOq1reuptOydmCDrsLDrtoTsnYQg67CU6r647KeAIOyViuyKteuLiOuLpC4gT07snLzroZwg64+M
+7JWE7JioIOuSpOu2gO2EsCDri6Tsi5wg7KCB7Jqp65Cp64uI64ukLiJdfV19LHsidGl0bGUiOiI2
+LiDstZzqt7wg7Z2Q66aEIiwiYmxvY2tzIjpbeyJ0IjoidGFibGUiLCJoIjpbIuuCoOynnCIsIuyD
+ge2DnCIsIuydtOqyqeuPhCIsIlZYTiIsIm0iLCLshKDsoJUiLCLsnbTrsqTtirgiXSwiciI6W1si
+MTEvMTMo6riIKSIsIk9GRiIsIjk5LjciLCIyOS4zOCIsIjAiLCJRUVEo67O066WYKSIsIiJdLFsi
+MTEvMTYo7JuUKSIsIk9GRiIsIjk3LjAiLCIzMi45MCIsIjAiLCJRUVEo67O066WYKSIsIiJdLFsi
+MTEvMTco7ZmUKSIsIk9GRiIsIjk2LjIiLCIzNC40NCIsIjAiLCJRUVEo67O066WYKSIsIiJdLFsi
+MTEvMTgo7IiYKSIsIk9GRiIsIjk2LjYiLCIzMy4xMiIsIjAiLCJRUVEo67O066WYKSIsIiJdLFsi
+MTEvMTko66qpKSIsIk9GRiIsIjk0LjQiLCIzNi40OCIsIjAiLCJRUVEo67O066WYKSIsIuyDgeyK
+uSDri6TsnbTrsoTsoITsiqQiXSxbIjExLzIwKOq4iCkiLCJPRkYiLCI4OS4xIiwiNDUuMjUiLCIw
+IiwiUVFRKOuztOulmCkiLCLqsr3qs4Qg7KeE7J6FIl0sWyIxMS8yMyjsm5QpIiwiT0ZGIiwiOTUu
+MyIsIjM2LjMxIiwiMCIsIlFRUSjrs7TrpZgpIiwiIl0sWyIxMS8yNCjtmZQpIiwiT0ZGIiwiOTMu
+NCIsIjM2LjQyIiwiMCIsIlFRUSjrs7TrpZgpIiwiIl0sWyIxMS8yNSjsiJgpIiwiT0ZGIiwiOTIu
+NyIsIjM4LjU0IiwiMCIsIlFRUSjrs7TrpZgpIiwiIl0sWyIxMS8yNyjquIgpIiwiT0ZGIiwiOTUu
+MiIsIjMzLjI3IiwiMCIsIlFRUSIsIuuwnOuPmSwgMeywqCDtiKzsnoUiXV0sIm4iOiLqsJnsnYAg
+6rec7LmZ7J2EIOqzvOqxsCDsooXqsIDsl5Ag7KCB7Jqp7ZWcIOqysOqzvOyeheuLiOuLpCht7J2A
+IOq3uOuCoCDsoIHsmqkg7KSR7J24IFRRUVEg67Cw7IiYKS4ifSx7InQiOiJoIiwieCI6Iuy1nOq3
+vCAxODDsnbwg7J2067Kk7Yq4In0seyJ0IjoidWwiLCJ4IjpbIjIwMjYtMTEtMDUo66qpKSBPTuKG
+kk9GRjog7J206rKp64+EIDk1LjEgPCA5Nzog7LaU7IS4IOydtO2DiChPRkYpLCBUUVFRIOyLoOq3
+nCDrp6TsiJgg7KSR64uoIiwiMjAyNi0xMS0yMCjquIgpIOqyveqzhCDsp4TsnoU6IFZYTiA0NS4y
+NSDiiaUgNDA6IO2IrOunpCDtmZXsnbgg6rK96rOEIOynhOyehSjsp4HsoIQgMjUy6rGw656Y7J28
+IOykkeyVmeqwkiAyMy42NCkiLCIyMDI2LTExLTI3KOq4iCkg67Cc64+ZOiBWWE4gMzMuMjcg4omk
+IOy1nOqzoOy5mCA0NS4yNcOXMC44LCAxMOydvOyEoCAzNS42MSDslYTrnpg6IO2IrOunpCDtmZXs
+nbgg67Cc64+ZKOq4ieuTsSDrsLDsnKggMS45MSDihpIgUVFR66GcIDPtmowg67aE7ZWgIO2IrOye
+hSkiLCIyMDI2LTExLTI3KOq4iCkgMeywqCDtiKzsnoU6IO2IrOunpCDtmZXsnbggMeywqDog64uk
+7J2MIOqxsOuemOydvCDsi5zqsIDsl5Ag64yA6riw7J6Q6riI7J2EIFFRUeuhnCDtiKzsnoUiXX1d
+fSx7InRpdGxlIjoiNy4g642w7J207YSw7JmAIOqzhOyCsCDquLDspIAiLCJibG9ja3MiOlt7InQi
+OiJ1bCIsIngiOlsiUVFROiBZYWhvbyBGaW5hbmNlLCAyNTE06rGw656Y7J28ICgyMDE2LTExLTI4
+IH4gMjAyNi0xMS0yNykiLCJRTEQ6IFlhaG9vIEZpbmFuY2UsIDI1MTTqsbDrnpjsnbwgKDIwMTYt
+MTEtMjggfiAyMDI2LTExLTI3KSIsIlRRUVE6IFlhaG9vIEZpbmFuY2UsIDI1MTTqsbDrnpjsnbwg
+KDIwMTYtMTEtMjggfiAyMDI2LTExLTI3KSIsIlZYTjogQ2JvZSwgNDMzMeqxsOuemOydvCAoMjAw
+OS0wOS0xNCB+IDIwMjYtMTEtMjcpIiwi7KCB66a9wrftjJDsoJUg7KO86riwOiDrp6Tsnbwo6rGw
+656Y7J28IOyiheqwgOuniOuLpCDtjJDsoJUpIChEQ0FfRlJFUVVFTkNZPWRhaWx5KSIsIuq3nOy5
+mSDqs4TsgrAg7Iuc7J6R7J28OiAyMDE3LTA5LTEzICjsnbTtm4Qg7KKF6rCA66W8IOyymOydjOu2
+gO2EsCDsnqzsg53tlbQg7IOB7YOc66W8IOqzhOyCsCkiLCLsi6Ttlokg7Iuc6rCBOiAyMDI2LTEy
+LTI1IDA4OjU1IEtTVCAo66+46rWtIOuPmeu2gCAxMi8yNCAxODo1NSBFU1QpIiwi7J206rKp64+E
+ID0gUVFRIOyiheqwgCDDtyAyMDDsnbwg64uo7Iic7J2064+Z7Y+J6regIMOXIDEwMC4gUlNJKDE0
+KeuKlCBXaWxkZXIg67Cp7IudLCDso7zrtInsnYAg6re464Kg6rmM7KeAIOuniOqwkOuQnCDso7zs
+nZgg66eI7KeA66eJIOqxsOuemOydvCDsooXqsIAg6riw7KSALiIsIuq3nOy5mSDsm5DrrLg6IGRv
+Y3Mvc3RyYXRlZ3kubWQoUVFRwrdRTETCt1RRUVEg7KCB66a97IudIO2IrOyekOulvCDsnITtlZwg
+VFFRUSDrp6TsiJgg7YOA7J2067CNIOuztOyhsOyngO2RnCAz7ISgKS4iXX1dfV0sImRpc2NsYWlt
+ZXIiOiLrqbTssYUg7KGw7ZWtOiDsnbQg66mU7J287J2AIOyCrOyaqeyekOqwgCDsoJXtlZwg7JiI
+7IucIOq3nOy5mSgyMDDsnbwg7J206rKp64+EwrdSU0nCt1ZYTiDqsrDtlakg6rec7LmZKeydhCDq
+s7XqsJwg7Iuc7IS47JeQIOq4sOqzhOyggeycvOuhnCDsoIHsmqntlZwg7J6Q64+ZIOqzhOyCsCDq
+srDqs7zsnbTrqbAsIO2KueyglSDquIjsnLXsg4HtkojsnZgg66ek7IiYwrfrp6Trj4Qg6raM7Jyg
+64KYIOqwnOyduOydmCDsnqzrrLQg7IOB7ZmpwrftiKzsnpAg66qp7KCBwrfsnITtl5gg6rCQ64K0
+64+E66W8IOqzoOugpO2VnCDtiKzsnpDsnpDrrLjsnbQg7JWE64uZ64uI64ukLiDtlITroZzqt7jr
+nqgg7J6R7ISx7J6Q64qUIO2IrOyekOyekOusuOyXhSDsnbjqsIDrgpgg65Ox66Gd7J2EIOuwm+yd
+gCDsoITrrLjqsIDqsIAg7JWE64uZ64uI64ukLiDqt5zsuZnsnZgg6riw7KSA6rCS7J2AIOqzvOqx
+sCDrjbDsnbTthLDsmYAg7IiY7ZWZ7KCBIOuPhOy2nOyXkCDqt7zqsbDtlZwg7JiI7IucIOyEpOqz
+hOqwkuycvOuhnCDqsrDtlakg6rec7LmZIOyghOyytOuKlCDrsLHthYzsiqTtirjroZwg6rKA7Kad
+65CY7KeAIOyViuyVmOqzoCwg6rO86rGwIOyEseqzvOuKlCDrr7jrnpgg7IiY7J217J2EIOuztOye
+pe2VmOyngCDslYrsnLzrqbAsIOustOujjCDqs7XqsJwg642w7J207YSw7JeQ64qUIOyYpOulmMK3
+7KeA7JewwrfriITrnb3snbQg7J6I7J2EIOyImCDsnojsirXri4jri6QuIFFMRMK3VFFRUSDqsJns
+nYAg7J287J28IOumrOyFiyDroIjrsoTrpqzsp4AgRVRG64qUIOuzgOuPmeyEscK37LCo7J6FIOu5
+hOyaqSDrlYzrrLjsl5Ag6riw7LSI7KeA7IiY6rCAIOygnOyekOumrOuhnCDrj4zslYTsmYDrj4Qg
+7IaQ7Iuk7J20IOuCqOydhCDsiJgg7J6I6rOgIOybkOq4iCDrjIDrtoDrtoTsnYQg7J6D7J2EIOyI
+mCDsnojsnLzrqbAsIO2VtOyZuCBFVEYg7Yis7J6Q7JeQ64qUIO2ZmOycqMK37IS46riIwrfqsbDr
+npgg67mE7JqpIOychO2XmOydtCDrjZTtlbTsp5Hri4jri6QuIOyLpOygnCDtiKzsnpAg6rKw7KCV
+7J2AIOuzuOyduOydmCDtjJDri6jqs7wg7LGF7J6EIOyVhOuemCDrgrTrpqzsi5zqs6AsIO2VhOya
+lO2VmOuptCDqs7XsnbjrkJwg7Yis7J6QIOyghOusuOqwgOyZgCDsg4Hri7TtlZjsi5zquLAg67CU
+656N64uI64ukLiJ9
+TQQQ-SIGNAL-DATA-V1-END

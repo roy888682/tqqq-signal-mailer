@@ -10,6 +10,15 @@ from tqqq_signal import market_calendar as cal
 from tqqq_signal.strategy import Bar
 
 
+HARD_WORDS = ("이격도", "RSI", "VXN", "ON", "OFF", "m=", "배수", "감액", "대기자금", "판정", "투매", "적립", "변동성", "켈리",
+              "레버리지", "추세", "휩쏘", "과열", "None", "nan")
+
+
+def hard_words(text: str) -> list:
+    """초등학생에게 어려운 말이나 프로그램 찌꺼기가 메일 문장에 섞였는지 찾습니다."""
+    return [w for w in HARD_WORDS if w in text]
+
+
 def trading_days(start: date, count: int) -> list:
     d = start if cal.is_trading_day(start) else cal.next_trading_day(start)
     out = []

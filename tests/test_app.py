@@ -9,7 +9,7 @@ from email.policy import default as default_policy
 from pathlib import Path
 from unittest import mock
 
-from helpers import FakeGetter, synthetic_prices, trading_days
+from helpers import FakeGetter, hard_words, synthetic_prices, trading_days
 from tqqq_signal import market_calendar as cal
 from tqqq_signal.app import main, run
 from tqqq_signal.config import ConfigError, Settings, load_dotenv, parse_holdings
@@ -53,17 +53,20 @@ class RunTest(unittest.TestCase):
         self.assertTrue(result.sent)
         subject, text, html = self.sent[0]
         self.assertTrue(subject.startswith("[TQQQ 신호]"))
-        self.assertIn("선정", subject)
+        self.assertRegex(subject, r"^\[TQQQ 신호\] \d+/\d+\([월화수목금]\) ((TQQQ|QLD|QQQ) 추천|아무것도 추천하지 않음)( \d+%)?$")
         for sym in ETFS:                                          # 세 ETF 종가가 모두 본문에 있어야 함
             close = self.prices[sym][-1]
             self.assertIn(f"${close:,.2f}", text)
             self.assertIn(f"${close:,.2f}", html)
         self.assertIn(result.report.summary.pick, ETFS)
-        for title in ("세 ETF 종가와 가격 관계", "지표별 판단", "결합 규칙 적용 과정", "면책 조항"):
+        for title in ("오늘의 답", "왜 그럴까요?", "오늘 할 일", "QQQ, QLD, TQQQ가 뭐예요?", "투자 권유나 투자자문"):
             self.assertIn(title, text)
+            self.assertIn(title, html)
+        self.assertEqual(hard_words(text.split("-----")[0]) + hard_words(html), [])
         data = json.loads(Path(result.files[2]).read_text(encoding="utf-8"))
         self.assertEqual(data["date"], self.days[-1].isoformat())
         self.assertIn(data["pick"], ETFS)
+        self.assertIn(data["recommendation"]["title"], subject)
         self.assertIn("<html", html)
         self.assertNotIn("sender@example.com", text)              # 주소는 본문에 넣지 않음
 
@@ -94,19 +97,20 @@ class RunTest(unittest.TestCase):
     def test_weekly_and_amounts(self):
         settings = make_settings(self.tmp, frequency="weekly", dca_amount=300000.0, reserve_balance=1200000.0)
         result = run(settings, now=self.now, getter=FakeGetter(self.days, self.prices), sender=self.sender)
-        self.assertIn("원", result.report.text)
-        self.assertIn("적용 중인 판정일", result.report.text)
+        self.assertIn("에 정했어요", result.report.text)
+        self.assertIn("적용 중인 판정일", json.dumps(result.report.app, ensure_ascii=False))
 
     def test_weight_cap_moves_tqqq_to_qqq(self):
         settings = make_settings(self.tmp, holdings={"QQQ": 1, "QLD": 1, "TQQQ": 1000}, tqqq_weight_cap=0.2)
         result = run(settings, now=self.now, getter=FakeGetter(self.days, self.prices), sender=self.sender)
         data = result.report.data
         self.assertNotEqual(result.report.summary.pick, "TQQQ")
-        self.assertIn("TQQQ 평가 비중", result.report.text)
+        self.assertIn("TQQQ 평가 비중", json.dumps(result.report.app, ensure_ascii=False))
         self.assertEqual(data["weights"].get("TQQQ", 0), 0)
         self.assertTrue(all(a["split"].get("TQQQ", 0) == 0 for a in data["actions"]))
         if data["cap_applied"]:
             self.assertIn("QQQ로", result.report.summary.headline)
+            self.assertIn("TQQQ를 이미 많이 갖고 있어서", result.report.text)
 
     def test_weekly_and_monthly_every_recent_day(self):
         # 주·월 적립에서 TQQQ 몫이 눌림일을 기다리는 날에도 리포트가 만들어져야 합니다(과거 회귀 버그).
@@ -116,7 +120,8 @@ class RunTest(unittest.TestCase):
                 settings = make_settings(self.tmp, frequency=freq, as_of=d, dry_run=True, dca_amount=100.0)
                 result = run(settings, now=self.now, getter=getter, sender=self.sender)
                 self.assertEqual(result.report.data["date"], d.isoformat())
-                self.assertIn("다음 거래일 주문", result.report.text)
+                self.assertIn("오늘 할 일", result.report.text)
+                self.assertEqual(hard_words(result.report.html), [])
 
     def test_as_of_after_last_close_is_clamped(self):
         settings = make_settings(self.tmp, as_of=self.days[-1] + timedelta(days=3), dry_run=True)
@@ -159,6 +164,7 @@ class RunTest(unittest.TestCase):
                      sleep=waits.append)
         self.assertEqual(waits, [1, 1])
         self.assertTrue(any("데이터 지연" in w for w in result.report.warnings))
+        self.assertIn("지난 값으로 계산한 부분", result.report.html)
 
     def test_as_of_history(self):
         settings = make_settings(self.tmp, as_of=date(2025, 6, 13), dry_run=True)

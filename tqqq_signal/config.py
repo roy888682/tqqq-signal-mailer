@@ -85,6 +85,15 @@ def parse_holdings(text: str) -> dict:
     return out
 
 
+def money(x: float, unit: str) -> str:
+    """CURRENCY 설정에 맞춘 금액 표시."""
+    if unit in ("원", "KRW", "₩"):
+        return f"{x:,.0f}원"
+    if unit in ("$", "USD", "달러"):
+        return f"${x:,.2f}"
+    return f"{x:,.2f} {unit}"
+
+
 ADDRESS_RE = re.compile(r"([A-Za-z0-9._%+\-]{1,2})[A-Za-z0-9._%+\-]*@([A-Za-z0-9.\-]+\.[A-Za-z]{2,})")
 
 
