@@ -1,6 +1,6 @@
 import json
 import unittest
-from datetime import date
+from datetime import date, timedelta
 
 from helpers import FakeGetter, synthetic_prices, trading_days
 from tqqq_signal.data_sources import (DataError, Series, load_market_data, merge_newer, parse_cboe_csv,
@@ -83,6 +83,16 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(merge_newer(base, bad)[1], 0)
 
 
+class SinceTest(unittest.TestCase):
+    def test_since_keeps_the_start_day(self):
+        days = trading_days(date(2024, 1, 2), 5)
+        s = Series("QQQ", "x", days, [1.0, 2.0, 3.0, 4.0, 5.0], [0.9, 1.9, 2.9, 3.9, 5.0])
+        cut = s.since(days[2])
+        self.assertEqual((cut.dates, cut.closes, cut.adjusted), (days[2:], [3.0, 4.0, 5.0], [2.9, 3.9, 5.0]))
+        self.assertEqual(s.since(date(2020, 1, 1)).dates, days)
+        self.assertEqual(Series("QQQ", "x", days, s.closes).since(days[4]).adjusted, None)
+
+
 class LoadTest(unittest.TestCase):
     def setUp(self):
         self.days = trading_days(date(2024, 1, 2), 300)
@@ -102,6 +112,14 @@ class LoadTest(unittest.TestCase):
         self.assertEqual(m.etfs["QLD"].source, "Nasdaq")
         self.assertEqual(m.vxn.source, "Yahoo Finance")
         self.assertTrue(any("QLD" in n for n in m.notes))
+
+    def test_long_history_comes_from_yahoo_only(self):
+        # 오를 가능성을 세려고 1999년부터 달라고 해도, 예비 출처(Nasdaq)에는 최근 10년만 요청합니다.
+        getter = FakeGetter(self.days, self.prices, fail={"yahoo:QLD"})
+        load_market_data(date(1999, 3, 1), self.days[-1], self.days[-1], getter)
+        nasdaq, yahoo = (next(u for u in getter.calls if name in u) for name in ("nasdaq", "yahoo"))
+        self.assertIn(f"fromdate={(self.days[-1] - timedelta(days=3653)).isoformat()}", nasdaq)
+        self.assertIn("period1=920246400", yahoo)                         # 1999-03-01 00:00 UTC
 
     def test_stale_cboe_is_topped_up_from_yahoo(self):
         getter = FakeGetter(self.days, self.prices, cboe_days=self.days[:-1])

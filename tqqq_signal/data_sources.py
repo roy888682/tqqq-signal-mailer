@@ -16,6 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from bisect import bisect_left
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
@@ -78,6 +79,12 @@ class Series:
             raise DataError(f"{self.symbol}: {as_of} 이전 데이터가 없습니다.")
         adj = self.adjusted[:n] if self.adjusted is not None else None
         return Series(self.symbol, self.source, self.dates[:n], self.closes[:n], adj)
+
+    def since(self, start: date) -> "Series":
+        """start 부터(그날 포함)의 값만 남깁니다."""
+        i = bisect_left(self.dates, start)
+        adj = self.adjusted[i:] if self.adjusted is not None else None
+        return Series(self.symbol, self.source, self.dates[i:], self.closes[i:], adj)
 
     def as_map(self) -> dict:
         return dict(zip(self.dates, self.closes))
@@ -213,6 +220,7 @@ def fetch_yahoo(symbol: str, start: date, end: date, getter: Getter = http_get) 
 
 
 def fetch_nasdaq(symbol: str, start: date, end: date, getter: Getter = http_get) -> Series:
+    start = max(start, end - timedelta(days=3653))          # 예비 출처에는 최근 10년만 요청합니다.
     url = NASDAQ_URL.format(symbol=symbol, start=start.isoformat(), end=end.isoformat())
     return parse_nasdaq_history(getter(url, headers=NASDAQ_HEADERS), symbol)
 

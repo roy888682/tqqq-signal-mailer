@@ -1,17 +1,63 @@
 {
   "date": "2026-12-24",
-  "generated_kst": "2026-12-25T08:55:18+09:00",
+  "generated_kst": "2026-12-25T09:46:42+09:00",
   "holiday": null,
   "next_session": "2026-12-28",
   "recommendation": {
-    "title": "아무것도 추천하지 않음 92%",
-    "percent": 92,
-    "similar_days": 100,
-    "same_answer_days": 92
+    "title": "QQQ 추천 55%",
+    "answer": "QQQ",
+    "percent": 55,
+    "judged": "2026-12-24",
+    "similar_days": 1000,
+    "since": 1999,
+    "gap": -1.1201211107287605,
+    "shake": 28.477100047622855,
+    "chances": {
+      "QQQ": {
+        "symbol": "QQQ",
+        "up": 55,
+        "big_drop": 10,
+        "gain": 5.0303474893309215,
+        "loss": 6.467083299776285,
+        "average": -0.10900407339999998,
+        "usual_up": 62
+      },
+      "QLD": {
+        "symbol": "QLD",
+        "up": 53,
+        "big_drop": 28,
+        "gain": 10.171755750666666,
+        "loss": 12.658620948210528,
+        "average": -0.6726731813,
+        "usual_up": 60
+      },
+      "TQQQ": {
+        "symbol": "TQQQ",
+        "up": 50,
+        "big_drop": 35,
+        "gain": 15.630500976984127,
+        "loss": 18.436501855040323,
+        "average": -1.2667324277,
+        "usual_up": 59
+      }
+    }
   },
   "pick": "QQQ",
-  "hold": true,
-  "pick_basis": "규칙상 이번 적립분은 매수하지 않고 대기자금으로 모읍니다. 꼭 사야 한다면 세 ETF 중 변동성·차입 비용이 가장 작은 QQQ",
+  "hold": false,
+  "weights": {
+    "QQQ": 1.0
+  },
+  "indicator_rule": {
+    "pick": "QQQ",
+    "hold": true,
+    "basis": "규칙상 이번 적립분은 매수하지 않고 대기자금으로 모읍니다. 꼭 사야 한다면 세 ETF 중 변동성·차입 비용이 가장 작은 QQQ",
+    "weights": {
+      "TQQQ": 0.0,
+      "QLD": 0.0,
+      "QQQ": 0.0,
+      "대기자금": 1.0
+    }
+  },
   "state": "OFF",
   "state_since": "2026-11-05",
   "frequency": "daily",
@@ -21,12 +67,6 @@
   "binding": [
     "① 200일 이격도"
   ],
-  "weights": {
-    "TQQQ": 0.0,
-    "QLD": 0.0,
-    "QQQ": 0.0,
-    "대기자금": 1.0
-  },
   "period_view": false,
   "cap_applied": false,
   "tqqq_weight": null,

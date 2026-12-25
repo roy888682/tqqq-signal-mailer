@@ -1,4 +1,4 @@
-"""실행 흐름: 시세 수집 → 규칙 적용 → 리포트 생성 → 메일 발송.
+"""실행 흐름: 시세 수집 → 지금 사면 오를 가능성 세기 → 리포트 생성 → 메일 발송.
 
     python -m tqqq_signal              # 메일 발송(설정 필요)
     python -m tqqq_signal --dry-run    # 메일 없이 reports/ 에 결과만 저장
@@ -13,6 +13,7 @@ import smtplib
 import sys
 import time
 import traceback
+from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -20,11 +21,12 @@ from typing import Callable, Optional
 
 from . import market_calendar as cal
 from .analysis import build_relationship, compute_holdings
+from .chances import HISTORY_START, outlook, read_history
 from .config import ROOT, ConfigError, Settings, env_bool, env_str, load_dotenv, mask_addresses, mask_email
 from .data_sources import DataError, MarketData, http_get, load_market_data
 from .mailer import send_email
 from .report import Report, build_report
-from .strategy import RuleParams, build_bars, finalize, run_engine
+from .strategy import MONTHLY, WEEKLY, RuleParams, build_bars, finalize, run_engine
 
 
 @dataclass
@@ -74,6 +76,12 @@ def _truncate(market: MarketData, as_of: date) -> MarketData:
     return MarketData(etfs, market.vxn.truncate(as_of), list(market.notes))
 
 
+def _recent_outlooks(history, res, skip: tuple, count: int = 15) -> list:
+    """최근 며칠의 답(마지막이 오늘). 주·월 적립이면 마지막 판정일에 정한 답을 다음 판정일까지 씁니다."""
+    judged = [b.d for b in res.bars if {WEEKLY: b.week_end, MONTHLY: b.month_end}.get(res.frequency, True)]
+    return [outlook(history, judged[bisect_right(judged, s.d) - 1], skip) for s in res.snapshots[-count:]]
+
+
 def _session_for(settings: Settings, now: datetime) -> cal.SessionInfo:
     session = cal.session_info(now)
     if settings.as_of is None:
@@ -99,9 +107,8 @@ def run(settings: Settings, now: Optional[datetime] = None, getter: Callable = h
             log("HOLIDAY_EMAIL=skip: 미국 휴장 다음 날이라 메일을 보내지 않습니다.")
             return RunResult(None, False, f"미국 휴장({session.holiday})")
 
-    start = session.expected - timedelta(days=int(365.25 * settings.history_years))
     end = session.now_utc.date()
-    market = load_market_data(start, end, session.expected, getter, log)
+    market = load_market_data(HISTORY_START, end, session.expected, getter, log)
     attempts = 0
     while (not settings.as_of and market.etfs["QQQ"].last_date < session.expected
            and attempts < settings.stale_retries):
@@ -109,8 +116,11 @@ def run(settings: Settings, now: Optional[datetime] = None, getter: Callable = h
         log(f"최신 종가({cal.fmt_md(session.expected)})가 아직 없습니다. {settings.stale_wait_seconds}초 뒤 다시 받습니다 "
             f"({attempts}/{settings.stale_retries}).")
         sleep(settings.stale_wait_seconds)
-        market = load_market_data(start, end, session.expected, getter, log)
+        market = load_market_data(HISTORY_START, end, session.expected, getter, log)
     market = _truncate(market, session.expected)
+    history = read_history(market.etfs)                       # 오를 가능성은 받은 기록 전부(1999년부터)로 셉니다.
+    start = session.expected - timedelta(days=int(365.25 * settings.history_years))
+    market.etfs = {k: v.since(start) for k, v in market.etfs.items()}      # 지표 규칙(참고)은 최근 몇 년만 씁니다.
 
     warnings: list = []
     qqq = market.etfs["QQQ"]
@@ -133,8 +143,10 @@ def run(settings: Settings, now: Optional[datetime] = None, getter: Callable = h
     holdings = compute_holdings(settings.holdings, market.etfs, settings.reserve_usd, settings.tqqq_weight_cap,
                                 as_of=res.period.judge_date)
     final = finalize(res, cap_over=bool(holdings and holdings.over_cap))
-    report = build_report(settings, session, market, res, rel, holdings, warnings, final)
-    log(f"판정: {res.state}, m={res.period.alloc.m:g}, 감액분={res.period.alloc.dest}, 선정={final.pick}"
+    recent = _recent_outlooks(history, res, ("TQQQ",) if holdings and holdings.over_cap else ())
+    report = build_report(settings, session, market, res, rel, holdings, warnings, final, recent)
+    log(f"오늘의 답: {report.easy.title}")
+    log(f"지표 규칙(참고): {res.state}, m={res.period.alloc.m:g}, 감액분={res.period.alloc.dest}, 선정={final.pick}"
         + (" (매수 보류·대기자금)" if final.hold else ""))
 
     files = write_outputs(settings.output_dir, res.bar.d, report)
@@ -171,14 +183,9 @@ def write_step_summary(report: Report) -> None:
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
-    s = report.summary
-    safe_labels = ("기준 종가", "추세 상태", "TQQQ 배수 m", "핵심 수치")
-    subject = report.subject.replace(" · TQQQ 비중 상한", "")      # 보유 비중 관련 정보는 싣지 않음
-    lines = [f"### {subject}", "",
-             f"- 선정: **{s.pick}**" + (" (규칙상 매수 보류·대기자금 적립)" if s.hold else ""),
-             f"- {s.headline}"]
-    lines += [f"- {k}: {v}" for k, v in s.lines if k in safe_labels]
-    lines += [f"- ⚠ {w}" for w in report.warnings if "비중" not in w]
+    lines = [f"### {report.subject}", "", f"- {report.summary.headline}"]
+    lines += [f"- {k}: {v}" for k, v in report.summary.lines]
+    lines += [f"- ⚠ {w}" for w in report.warnings]
     with open(path, "a", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
@@ -202,7 +209,7 @@ def notify_failure(settings: Settings, error_text: str) -> None:
 
 def parse_args(argv: Optional[list] = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(prog="python -m tqqq_signal",
-                                 description="QQQ·QLD·TQQQ 종가로 TQQQ 매수 규칙을 적용해 결과를 메일로 보냅니다.")
+                                 description="QQQ·QLD·TQQQ를 지금 사면 한 달 뒤 오를 가능성을 과거 기록에서 세어 메일로 보냅니다.")
     ap.add_argument("--dry-run", action="store_true", help="메일을 보내지 않고 reports/ 에 결과 파일만 만듭니다.")
     ap.add_argument("--as-of", type=date.fromisoformat, default=None, help="과거 날짜(YYYY-MM-DD) 종가 기준으로 시험합니다.")
     ap.add_argument("--frequency", choices=("daily", "weekly", "monthly"), default=None,

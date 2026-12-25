@@ -65,6 +65,13 @@ class IndicatorTest(unittest.TestCase):
         alt = [100.0 * (1.01 if i % 2 else 1.0) for i in range(30)]
         self.assertGreater(ind.realized_vol(alt, 20), 10.0)
 
+    def test_rolling_vol(self):
+        closes = [100.0 + 5 * math.sin(i) + 0.3 * i for i in range(40)]
+        vols = ind.rolling_vol(closes, 20)
+        self.assertEqual((len(vols), vols[19]), (40, None))
+        for i in (20, 31, 39):                                    # 그날까지만 잘라 계산한 값과 같아야 함
+            self.assertAlmostEqual(vols[i], ind.realized_vol(closes[:i + 1], 20))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,7 @@
-"""전체 흐름 시험: 가짜 네트워크·가짜 SMTP로 수집 → 판정 → 리포트 → 발송까지."""
+"""전체 흐름 시험: 가짜 네트워크·가짜 SMTP로 수집 → 계산 → 리포트 → 발송까지."""
 import json
 import os
+import re
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta
@@ -9,12 +10,13 @@ from email.policy import default as default_policy
 from pathlib import Path
 from unittest import mock
 
-from helpers import FakeGetter, hard_words, synthetic_prices, trading_days
+from helpers import FakeGetter, hard_words, make_bars, synthetic_prices, trading_days
 from tqqq_signal import market_calendar as cal
-from tqqq_signal.app import main, run
+from tqqq_signal.app import _recent_outlooks, main, run
 from tqqq_signal.config import ConfigError, Settings, load_dotenv, parse_holdings
 from tqqq_signal.data_sources import DataError
 from tqqq_signal.mailer import build_message
+from tqqq_signal.strategy import run_engine
 
 ETFS = ("QQQ", "QLD", "TQQQ")
 
@@ -53,13 +55,13 @@ class RunTest(unittest.TestCase):
         self.assertTrue(result.sent)
         subject, text, html = self.sent[0]
         self.assertTrue(subject.startswith("[TQQQ 신호]"))
-        self.assertRegex(subject, r"^\[TQQQ 신호\] \d+/\d+\([월화수목금]\) ((TQQQ|QLD|QQQ) 추천|아무것도 추천하지 않음)( \d+%)?$")
+        self.assertRegex(subject, r"^\[TQQQ 신호\] \d+/\d+\([월화수목금]\) ((TQQQ|QLD|QQQ) 추천|아무것도 추천하지 않음) \d+%$")
         for sym in ETFS:                                          # 세 ETF 종가가 모두 본문에 있어야 함
             close = self.prices[sym][-1]
             self.assertIn(f"${close:,.2f}", text)
             self.assertIn(f"${close:,.2f}", html)
         self.assertIn(result.report.summary.pick, ETFS)
-        for title in ("오늘의 답", "왜 그럴까요?", "오늘 할 일", "QQQ, QLD, TQQQ가 뭐예요?", "투자 권유나 투자자문"):
+        for title in ("오늘의 답", "지금 사면 어떻게 될까요?", "오늘 할 일", "QQQ, QLD, TQQQ가 뭐예요?", "투자 권유나 투자자문"):
             self.assertIn(title, text)
             self.assertIn(title, html)
         self.assertEqual(hard_words(text.split("-----")[0]) + hard_words(html), [])
@@ -67,6 +69,11 @@ class RunTest(unittest.TestCase):
         self.assertEqual(data["date"], self.days[-1].isoformat())
         self.assertIn(data["pick"], ETFS)
         self.assertIn(data["recommendation"]["title"], subject)
+        for sym in ETFS:                                          # 메일에 적힌 숫자가 계산한 숫자와 같아야 함
+            up = data["recommendation"]["chances"][sym]["up"]
+            self.assertIn(f"지금 {sym}를 사면 → 100번 중 {up}번 올랐어요. {100 - up}번은 떨어졌어요.", text)
+            self.assertIn(f"지금 <b>{sym}</b>를 사면", html)
+            self.assertRegex(html, f'100번 중 {up}번 올랐어요.*?width="{up}%"[^>]*>오름 {up}%<.*?width="{100 - up}%"[^>]*>떨어짐 {100 - up}%<')
         self.assertIn("<html", html)
         self.assertNotIn("sender@example.com", text)              # 주소는 본문에 넣지 않음
 
@@ -87,6 +94,48 @@ class RunTest(unittest.TestCase):
         self.assertNotIn("example.com", json.dumps(data, ensure_ascii=False))     # 주소는 데이터에 없음
         self.assertNotIn("TQQQ-SIGNAL-DATA", result.report.html)                 # 보이는 HTML 파트에는 넣지 않음
 
+    def test_every_place_shows_the_same_answer(self):
+        # 가짜 시세에서 네 가지 답이 각각 나오는 날. 메일·앱 데이터·기록 파일의 답이 서로 달라지면 안 됩니다.
+        getter, changes = FakeGetter(self.days, self.prices), []
+        for d, answer in ((date(2025, 11, 4), "QQQ"), (date(2025, 7, 11), "QLD"), (date(2025, 7, 2), "TQQQ"), (date(2025, 10, 8), None)):
+            r = run(make_settings(self.tmp, as_of=d, dry_run=True), now=self.now, getter=getter, sender=self.sender).report
+            self.assertIn(f"{answer} 추천" if answer else "아무것도 추천하지 않음", r.subject)
+            badge = re.findall(r"지금 <b>(\w+)</b>를 사면<span[^>]*>오늘의 추천", r.html)
+            self.assertEqual((badge, r.html.count("오늘의 추천")), ([answer], 1) if answer else ([], 0))
+            self.assertEqual(re.findall(r"지금 (\w+)를 사면 → .*\(오늘의 추천\)", r.text), badge)
+            shown = (answer or "QQQ", answer is None)
+            for place in (r.app, r.data, r.app["snapshots"][-1]):
+                self.assertEqual((place["pick"], place["hold"]), shown)
+            self.assertEqual(r.app["weights"], {answer or "대기자금": 1.0})
+            self.assertIn(f"이번 적립분 {answer or '대기자금'} 100%", r.app["orders"])
+            self.assertIn(f"지금 {answer}를 사면" if answer else "아무것도 추천하지 않음", r.app["headline"])
+            self.assertIn(f"{r.easy.percent}%", r.app["headline"])
+            self.assertEqual(hard_words(r.html), [])
+            before, today = r.app["snapshots"][-2:]
+            changed = (before["pick"], before["hold"]) != (today["pick"], today["hold"])
+            self.assertEqual("오늘 바뀌었어요" in r.text, changed)
+            changes.append(changed)
+        self.assertEqual(set(changes), {True, False})             # 바뀐 날과 그대로인 날을 모두 확인했는가
+
+    def test_weekly_answers_come_from_the_last_judgment_day(self):
+        res = run_engine(make_bars([{"disp": 110}] * 12), frequency="weekly")
+        with mock.patch("tqqq_signal.app.outlook", lambda history, day, skip: day):
+            days = _recent_outlooks(None, res, (), count=7)
+        self.assertEqual(days, [max(b.d for b in res.bars if b.week_end and b.d <= s.d) for s in res.snapshots[-7:]])
+        self.assertEqual(len(set(days)), 2)
+
+    def test_history_years_only_changes_the_indicator_rule(self):
+        getter = FakeGetter(self.days, self.prices)
+        two, three = (run(make_settings(self.tmp, dry_run=True, history_years=y), now=self.now, getter=getter).report for y in (2, 3))
+        self.assertEqual(two.data["recommendation"], three.data["recommendation"])
+        self.assertNotEqual(two.app["sections"][-1], three.app["sections"][-1])        # 지표 규칙에 쓴 기간은 다름
+
+    def test_late_vxn_is_not_a_warning_for_the_answer(self):
+        getter = FakeGetter(self.days, self.prices, fail={"yahoo:^VXN"}, cboe_days=self.days[:-1])
+        r = run(make_settings(self.tmp, dry_run=True), now=self.now, getter=getter).report
+        self.assertTrue(any("VXN" in w for w in r.warnings))              # 앱의 참고 지표에는 알림
+        self.assertNotIn("지난 값으로 계산한 부분", r.text)                # 오늘의 답은 VXN 을 쓰지 않음
+
     def test_dry_run_does_not_send(self):
         settings = make_settings(self.tmp, dry_run=True)
         result = run(settings, now=self.now, getter=FakeGetter(self.days, self.prices), sender=self.sender)
@@ -98,19 +147,20 @@ class RunTest(unittest.TestCase):
         settings = make_settings(self.tmp, frequency="weekly", dca_amount=300000.0, reserve_balance=1200000.0)
         result = run(settings, now=self.now, getter=FakeGetter(self.days, self.prices), sender=self.sender)
         self.assertIn("에 정했어요", result.report.text)
+        self.assertNotIn("300,000원", json.dumps(result.report.app["orders"], ensure_ascii=False))     # 앱에는 금액을 넣지 않음
         self.assertIn("적용 중인 판정일", json.dumps(result.report.app, ensure_ascii=False))
 
-    def test_weight_cap_moves_tqqq_to_qqq(self):
-        settings = make_settings(self.tmp, holdings={"QQQ": 1, "QLD": 1, "TQQQ": 1000}, tqqq_weight_cap=0.2)
+    def test_weight_cap_leaves_tqqq_out(self):
+        settings = make_settings(self.tmp, holdings={"QQQ": 1, "QLD": 1, "TQQQ": 1000}, tqqq_weight_cap=0.2, dry_run=True,
+                                 as_of=date(2025, 7, 2))                    # 상한이 없으면 TQQQ 를 고르는 날
         result = run(settings, now=self.now, getter=FakeGetter(self.days, self.prices), sender=self.sender)
         data = result.report.data
-        self.assertNotEqual(result.report.summary.pick, "TQQQ")
+        self.assertEqual((result.report.summary.pick, data["weights"]), ("QLD", {"QLD": 1.0}))
+        self.assertIn("TQQQ는 이미 많이 갖고 있어서 뺐어요.", result.report.text)
+        self.assertIn("TQQQ 비중이 상한을 넘어 TQQQ는 고르지 않습니다.", result.report.app["alerts"])
         self.assertIn("TQQQ 평가 비중", json.dumps(result.report.app, ensure_ascii=False))
-        self.assertEqual(data["weights"].get("TQQQ", 0), 0)
+        self.assertEqual(data["indicator_rule"]["weights"].get("TQQQ", 0), 0)
         self.assertTrue(all(a["split"].get("TQQQ", 0) == 0 for a in data["actions"]))
-        if data["cap_applied"]:
-            self.assertIn("QQQ로", result.report.summary.headline)
-            self.assertIn("TQQQ를 이미 많이 갖고 있어서", result.report.text)
 
     def test_weekly_and_monthly_every_recent_day(self):
         # 주·월 적립에서 TQQQ 몫이 눌림일을 기다리는 날에도 리포트가 만들어져야 합니다(과거 회귀 버그).
@@ -121,6 +171,7 @@ class RunTest(unittest.TestCase):
                 result = run(settings, now=self.now, getter=getter, sender=self.sender)
                 self.assertEqual(result.report.data["date"], d.isoformat())
                 self.assertIn("오늘 할 일", result.report.text)
+                self.assertEqual(result.report.data["recommendation"]["judged"], result.report.data["judge_date"])
                 self.assertEqual(hard_words(result.report.html), [])
 
     def test_as_of_after_last_close_is_clamped(self):

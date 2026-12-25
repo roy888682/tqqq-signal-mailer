@@ -1,17 +1,63 @@
 {
   "date": "2026-11-27",
-  "generated_kst": "2026-12-25T08:55:18+09:00",
+  "generated_kst": "2026-12-25T09:46:42+09:00",
   "holiday": null,
   "next_session": "2026-11-30",
   "recommendation": {
-    "title": "QQQ 추천 33%",
-    "percent": 33,
-    "similar_days": null,
-    "same_answer_days": null
+    "title": "QQQ 추천 53%",
+    "answer": "QQQ",
+    "percent": 53,
+    "judged": "2026-11-27",
+    "similar_days": 1000,
+    "since": 1999,
+    "gap": -4.782641050452668,
+    "shake": 47.86909903684509,
+    "chances": {
+      "QQQ": {
+        "symbol": "QQQ",
+        "up": 53,
+        "big_drop": 13,
+        "gain": 6.303196219581748,
+        "loss": 7.229724223839663,
+        "average": -0.11140807059999999,
+        "usual_up": 62
+      },
+      "QLD": {
+        "symbol": "QLD",
+        "up": 49,
+        "big_drop": 30,
+        "gain": 12.809903904665315,
+        "loss": 14.137625646351085,
+        "average": -0.8524935777,
+        "usual_up": 60
+      },
+      "TQQQ": {
+        "symbol": "TQQQ",
+        "up": 47,
+        "big_drop": 38,
+        "gain": 19.43823231207627,
+        "loss": 20.755279158712124,
+        "average": -1.7839417444999999,
+        "usual_up": 59
+      }
+    }
   },
   "pick": "QQQ",
   "hold": false,
-  "pick_basis": "투매 확인 1차 투입일: 대기자금을 QQQ로 투입",
+  "weights": {
+    "QQQ": 1.0
+  },
+  "indicator_rule": {
+    "pick": "QQQ",
+    "hold": false,
+    "basis": "투매 확인 1차 투입일: 대기자금을 QQQ로 투입",
+    "weights": {
+      "TQQQ": 0.0,
+      "QLD": 0.0,
+      "QQQ": 0.0,
+      "대기자금": 1.0
+    }
+  },
   "state": "OFF",
   "state_since": "2026-11-05",
   "frequency": "daily",
@@ -22,12 +68,6 @@
     "① 200일 이격도",
     "③ VXN"
   ],
-  "weights": {
-    "TQQQ": 0.0,
-    "QLD": 0.0,
-    "QQQ": 0.0,
-    "대기자금": 1.0
-  },
   "period_view": false,
   "cap_applied": false,
   "tqqq_weight": null,

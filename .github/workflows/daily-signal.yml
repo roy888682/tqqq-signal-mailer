@@ -1,6 +1,6 @@
 # TQQQ 매수 타이밍 일일 신호 메일
-# 한국 시간 화~토 오전 8시(= 미국 월~금 정규장 마감 후)에 QQQ·QLD·TQQQ 종가와 VXN을 모아
-# 200일 이격도·RSI(14)·VXN 결합 규칙으로 세 ETF 중 하나를 고르고, 선정 이유를 메일로 보냅니다.
+# 한국 시간 화~토 오전 8시(= 미국 월~금 정규장 마감 후)에 QQQ·QLD·TQQQ 종가를 모아
+# 지금 사면 한 달 뒤 오를 가능성을 과거 기록에서 세어 하나를 고르고, 쉬운 말로 메일을 보냅니다.
 name: TQQQ Daily Signal
 
 on:
@@ -62,7 +62,7 @@ jobs:
           SHORT_RATE_PCT: ${{ vars.SHORT_RATE_PCT }}          # 차입비용 계산용 단기금리(기본 3.9)
           HOLIDAY_EMAIL: ${{ vars.HOLIDAY_EMAIL }}            # notify(기본) | skip
           SENDER_NAME: ${{ vars.SENDER_NAME }}                # 보내는 사람 이름
-          HISTORY_YEARS: ${{ vars.HISTORY_YEARS }}            # 받아 올 과거 기간(기본 10년)
+          HISTORY_YEARS: ${{ vars.HISTORY_YEARS }}            # 참고 지표 규칙에 쓸 과거 기간(기본 10년)
           STALE_RETRIES: ${{ vars.STALE_RETRIES }}            # 최신 종가가 없을 때 다시 받는 횟수(기본 2)
           STALE_WAIT_SECONDS: ${{ vars.STALE_WAIT_SECONDS }}  # 다시 받기 전 대기(기본 300초)
           SMTP_HOST: ${{ vars.SMTP_HOST }}                    # 다른 메일 서버를 쓸 때만

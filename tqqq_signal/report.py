@@ -1,32 +1,32 @@
 """메일 본문(HTML·텍스트)과 기록용 JSON 생성.
 
-메일 본문은 easy.py 가 만든 쉬운 말(EasyMail)을 HTML과 텍스트로 각각 그립니다. 지표별 자세한 분석(Section → 문단·목록·표)은
-메일에 보이지 않고, 'TQQQ 매수 신호' 앱이 읽는 데이터 블록에만 담습니다.
+메일 본문은 easy.py 가 만든 쉬운 말(EasyMail)을 HTML과 텍스트로 각각 그립니다. 오늘의 답은 과거를 센 결과(chances.py)이고,
+지표 규칙(strategy.py)의 자세한 분석(Section → 문단·목록·표)은 참고용으로 'TQQQ 매수 신호' 앱이 읽는 데이터 블록에만 담습니다.
 """
 from __future__ import annotations
 
 import base64
 import html
 import json
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from typing import Optional
 
 from . import market_calendar as cal
 from .analysis import Holdings, Relationship
+from .chances import BIG_DROP, MONTH, NOTHING, RISK_LIMIT, Outlook
 from .config import money
 from .data_sources import ETF_SYMBOLS, MarketData
-from .easy import GREEN, NOTHING, RED, YELLOW, EasyMail, build_easy
+from .easy import EasyMail, build_easy
 from .strategy import (CANCELED, DAILY, FREQ_LABEL, MONTHLY, OFF, ON, PENDING, RESERVE, SIGNALED, WEEKLY, Bar,
-                       EngineResult, Final, combine, disparity_verdict, finalize, rsi_verdict, rsi_zone,
-                       vxn_verdict)
+                       EngineResult, Final, combine, disparity_verdict, rsi_verdict, rsi_zone, vxn_verdict)
 
-LIGHT_COLOR = {GREEN: ("#12B76A", "#027A48"), YELLOW: ("#FAC515", "#B54708"), RED: ("#F04438", "#B42318")}   # (불, 글자)
+UP, DOWN = "#C8372D", "#2A6FDB"           # 한국 주식 화면처럼 빨강 = 오름, 파랑 = 떨어짐(색약이어도 구분되는 짝)
 ORDER = ("TQQQ", "QLD", "QQQ", RESERVE)
 
 DISCLAIMER = (
-    "면책 조항: 이 메일은 사용자가 정한 예시 규칙(200일 이격도·RSI·VXN 결합 규칙)을 공개 시세에 기계적으로 적용한 "
-    "자동 계산 결과이며, 특정 금융상품의 매수·매도 권유나 개인의 재무 상황·투자 목적·위험 감내도를 고려한 투자자문이 아닙니다. "
+    "면책 조항: 이 메일은 공개 시세로 지난 기록을 세고 사용자가 정한 예시 규칙(200일 이격도·RSI·VXN 결합 규칙)을 기계적으로 "
+    "적용한 자동 계산 결과이며, 특정 금융상품의 매수·매도 권유나 개인의 재무 상황·투자 목적·위험 감내도를 고려한 투자자문이 아닙니다. "
     "프로그램 작성자는 투자자문업 인가나 등록을 받은 전문가가 아닙니다. 규칙의 기준값은 과거 데이터와 수학적 도출에 근거한 예시 "
     "설계값으로 결합 규칙 전체는 백테스트로 검증되지 않았고, 과거 성과는 미래 수익을 보장하지 않으며, 무료 공개 데이터에는 "
     "오류·지연·누락이 있을 수 있습니다. QLD·TQQQ 같은 일일 리셋 레버리지 ETF는 변동성·차입 비용 때문에 기초지수가 제자리로 "
@@ -51,10 +51,14 @@ class Section:
 
 @dataclass
 class Summary:
-    pick: str
+    """오늘의 답을 앱·실행 요약에 맞춘 모양."""
+    pick: str            # 쉬는 날에도 ETF 하나(QQQ)를 적고 hold 로 구분합니다.
     hold: bool
+    weights: dict        # 이번 적립분 비중
     headline: str
-    lines: list          # (라벨, 값)
+    basis: str
+    orders: str          # 다음 거래일 시가에 낼 주문
+    lines: list          # (라벨, 값) 공개 실행 화면에도 나가므로 금액·보유 정보는 넣지 않습니다.
     alerts: list         # 굵게 보일 경고·이벤트 문장
 
 
@@ -136,61 +140,45 @@ def _next_judgment(d: date, frequency: str) -> date:
 
 
 # ── 본문 구성 ──────────────────────────────────────────────────────────────
-def build_report(settings, session: cal.SessionInfo, market: MarketData, res: EngineResult,
-                 rel: Relationship, holdings: Optional[Holdings], warnings: list,
-                 final: Optional[Final] = None) -> Report:
-    p, b = res.params, res.bar
-    a = res.period.alloc
-    final = final or finalize(res)
-    unit, B = settings.currency, settings.dca_amount
+def build_report(settings, session: cal.SessionInfo, market: MarketData, res: EngineResult, rel: Relationship,
+                 holdings: Optional[Holdings], warnings: list, final: Final, recent: list) -> Report:
+    """recent: 최근 며칠의 답(Outlook). 마지막이 오늘, 그 앞이 바로 전 거래일입니다."""
+    b, o = res.bar, recent[-1]
     # 데이터가 늦게 들어온 날에도 이미 지난 장을 집행일로 적지 않도록 '마감된 최신 거래일의 다음 거래일' 이후로 잡습니다.
     next_session = max(cal.next_trading_day(b.d), session.next_session)
     open_kst = us_open_kst(next_session)
-    pick, hold, w = final.pick, final.hold, final.weights
-    period_view = res.frequency != DAILY and res.period.judge_date != b.d
     holiday_repeat = bool(session.holiday and session.expected == b.d)
 
-    alloc_line = weights_text(w)
-    if B:
-        alloc_line += " — " + ", ".join(f"{k} {money(B * w[k], unit)}" for k in ORDER if w.get(k, 0) > 1e-9)
-    alloc_label = f"이번 주기 배분({cal.fmt_md(res.period.judge_date)} 판정)" if period_view else "이번 적립분 배분"
-    orders = _orders(res, final)
-    lines = [
-        ("기준 종가", f"{cal.fmt_ymd(b.d)} 미국 정규장 마감"),
-        ("추세 상태", f"{res.state} ({cal.fmt_ymd(res.state_since)}부터)"),
-        ("TQQQ 배수 m", f"{mult_text(a.m)}" + (f" · 감액분 → {a.dest}" if a.dest else "")),
-        (alloc_label, alloc_line),
-        ("다음 거래일 주문", f"{cal.fmt_md(next_session)} 미국 시가(한국 시간 {open_kst:%m/%d %H:%M}) — " + orders),
-        ("핵심 수치", f"이격도 {f1(b.disp)} · 일봉 RSI {f1(b.rsi_d)} · 주봉 RSI {f1(b.rsi_w)} · VXN {f2(b.vxn)}"),
-    ]
     label = f"직전 거래일({cal.fmt_md(b.d)}) 이벤트" if holiday_repeat else "오늘 이벤트"
     alerts = [f"{label} · {e.kind}: {e.text}" for e in res.events if e.d == b.d and e.kind != "시작"]
     if holiday_repeat:
         alerts.insert(0, f"미국 {cal.fmt_md(session.target)}은 {session.holiday} 휴장이라 새 종가가 없습니다. "
                          f"아래는 직전 거래일({cal.fmt_md(b.d)}) 종가 기준 판단이며 직전 메일과 같습니다.")
-    if final.cap_applied:
-        alerts.append("TQQQ 비중이 상한을 넘어 이번 TQQQ 몫은 QQQ로 보냅니다(투매 확인 분할분이면 대기자금에 남김).")
+    if holdings is not None and holdings.over_cap:
+        alerts.append("TQQQ 비중이 상한을 넘어 TQQQ는 고르지 않습니다.")
     alerts.extend(warnings)
-    summary = Summary(pick, hold, _headline(res, final, period_view), lines, alerts)
+    summary = _summary(res, final, o, alerts)
 
     sections = [
+        _section_chances(o),
         _section_prices(rel),
         _section_indicators(res, rel),
-        _section_combine(res, final, holdings, settings, next_session, period_view),
+        _section_combine(res, final, holdings, settings, next_session, final.period_view),
         _section_reserve(res, settings),
         _section_watch(res),
         _section_recent(res),
         _section_data(settings, session, market, res),
     ]
 
-    easy = build_easy(settings, session, res, rel, final, warnings, open_kst, _next_judgment(b.d, res.frequency))
+    stale = any(x.last_date < session.expected for x in market.etfs.values())
+    easy = build_easy(settings, session, res, rel, final, o, recent[-2], stale, open_kst, _next_judgment(b.d, res.frequency))
     # 'TQQQ 매수 신호' 앱이 제목의 '[TQQQ 신호]'·날짜·'미국 휴장(이름)'으로 메일을 찾고 정리합니다.
     holiday = f"미국 휴장({session.holiday}) · " if holiday_repeat else ""
     subject = f"[TQQQ 신호] {holiday}{cal.fmt_md(b.d)} {easy.title}"
 
     report = Report(subject, easy, summary, sections, warnings)
-    report.data = _json_data(settings, session, market, res, rel, final, holdings, next_session, easy)
-    report.app = _app_payload(report, res, rel, final, session, next_session, open_kst, orders, period_view)
+    report.data = _json_data(report, session, market, res, rel, final, holdings, next_session, o)
+    report.app = _app_payload(report, res, rel, final, session, next_session, open_kst, recent)
     report.text = render_text(report)
     report.html = render_html(report)
     return report
@@ -212,9 +200,12 @@ def _sections_json(sections: list) -> list:
 
 
 def _app_payload(report: Report, res: EngineResult, rel: Relationship, final: Final, session: cal.SessionInfo,
-                 next_session: date, open_kst: datetime, orders: str, period_view: bool) -> dict:
-    """앱 화면에 필요한 값. 금액·보유 수량·메일 주소는 넣지 않습니다(메일 본문과 같은 정보 범위)."""
-    p, b, a = res.params, res.bar, res.period.alloc
+                 next_session: date, open_kst: datetime, recent: list) -> dict:
+    """앱 화면에 필요한 값. 금액·보유 수량·메일 주소는 넣지 않습니다(메일 본문과 같은 정보 범위).
+
+    선정·주문·비중은 메일과 같은 오늘의 답이고, 지표 값·구간·투매 확인은 참고용 지표 규칙입니다.
+    """
+    p, b, a, today = res.params, res.bar, res.period.alloc, report.summary
     iso = lambda d: d.isoformat() if d else None  # noqa: E731
     arm, tr = res.arm, res.trigger
     cap = {"armed": arm is not None}
@@ -247,13 +238,13 @@ def _app_payload(report: Report, res: EngineResult, rel: Relationship, final: Fi
         "date": iso(b.d),
         "generated_kst": session.now_kst.isoformat(timespec="minutes"),
         "holiday": session.holiday if session.expected == b.d else None,
-        "pick": final.pick, "hold": final.hold, "basis": final.basis, "headline": report.summary.headline,
+        "pick": today.pick, "hold": today.hold, "basis": today.basis, "headline": today.headline,
         "state": res.state, "state_since": iso(res.state_since), "streak": res.streak, "streak_needed": res.streak_needed,
-        "m": a.m, "dest": a.dest, "binding": a.binding,
-        "frequency": res.frequency, "judge_date": iso(res.period.judge_date), "period_view": period_view,
-        "weights": final.weights, "orders": orders,
+        "m": a.m, "dest": None, "binding": a.binding,        # 감액분(dest)은 오늘의 답과 섞이지 않게 비웁니다.
+        "frequency": res.frequency, "judge_date": iso(res.period.judge_date), "period_view": final.period_view,
+        "weights": today.weights, "orders": today.orders,
         "next_session": iso(next_session), "open_kst": open_kst.strftime("%m/%d %H:%M"),
-        "alerts": report.summary.alerts, "warnings": report.warnings,
+        "alerts": today.alerts, "warnings": report.warnings,
         "ind": {"close": b.close, "sma": b.sma, "disp": b.disp, "rsi_d": b.rsi_d, "rsi_w": b.rsi_w,
                 "rsi_w_date": iso(b.rsi_w_date), "vxn": b.vxn, "vxn_date": iso(b.vxn_date), "vxn_sma": b.vxn_sma},
         "verdicts": [{"key": v.key, "name": v.name, "mult": v.mult, "dest": v.dest, "zone": v.zone, "reason": v.reason}
@@ -271,62 +262,43 @@ def _app_payload(report: Report, res: EngineResult, rel: Relationship, final: Fi
                 "day_multiple": rel.day_multiple},
         "cap": cap,
         "recovery": recovery,
-        "watch": _section_watch(res).blocks[0],
+        "watch": ["오늘의 답은 과거에 비슷했던 날을 세어 정합니다. 아래는 참고용 지표 규칙이 바뀌는 조건입니다.",
+                  *_section_watch(res).blocks[0]],
         "snapshots": [{"d": iso(s.d), "state": s.state, "disp": s.disp, "rsi_d": s.rsi_d, "vxn": s.vxn, "m": s.m,
-                       "dest": s.dest, "pick": s.pick, "hold": s.hold, "tags": s.tags} for s in res.snapshots[-15:]],
+                       "dest": s.dest, "tags": s.tags, **dict(zip(("pick", "hold"), _pick(o)))}
+                      for s, o in zip(res.snapshots[-len(recent):], recent)],
         "events": [{"d": iso(e.d), "kind": e.kind, "text": e.text} for e in events],
         "sections": _sections_json(report.sections),
         "disclaimer": DISCLAIMER,
     }
 
 
-def _headline(res: EngineResult, final: Final, period_view: bool) -> str:
-    a, b, p = res.period.alloc, res.bar, res.params
-    tranche = next((x for x in final.actions if x.kind.startswith("투매 확인")), None)
-    target = res.trigger.target if res.trigger else None
-    if tranche is not None and target and tranche.split.get(target, 0) > 0:
-        text = f"{tranche.kind} 투입일: 대기자금을 {target}로 분할 투입합니다."
-    elif tranche is not None:
-        text = f"{tranche.kind} 투입일이지만 TQQQ 비중 상한을 넘어 이번 분할분은 사지 않고 대기자금에 남깁니다."
-    elif res.state == OFF:
-        text = "추세 이탈(OFF): TQQQ 신규 매수를 멈추고 이번 적립분은 대기자금으로 모읍니다."
-    elif res.frequency == DAILY and res.period.tqqq_status == "대기자금 이전":
-        text = (f"투매 진행 중(일봉 RSI {b.rsi_d:.1f} < {p.rsi_floor:g}): 이번 적립분의 TQQQ 몫({a.m:.0%})은 사지 않고 대기자금으로 옮깁니다"
-                + (f", 나머지는 {a.dest}." if a.dest else "."))
-    elif a.m >= 1.0:
-        text = "세 지표가 모두 레버리지에 동의합니다: 이번 적립분 전액 TQQQ(1.0배)."
-    else:
-        text = f"TQQQ {mult_text(a.m)}로 감속(제한한 지표: {', '.join(a.binding)}) → 감액분은 {a.dest}."
-    if final.cap_applied and tranche is None:
-        text += " 다만 TQQQ 비중 상한을 넘어 TQQQ 몫은 QQQ로 보냅니다."
-    if period_view:
-        text = f"[{cal.fmt_md(res.period.judge_date)} 판정 적용 중] " + text
-    return text
+def _pick(o: Outlook) -> tuple:
+    """(ETF, 보류인가). 쉬는 날에는 가장 얌전한 QQQ를 '보류'로 적습니다."""
+    return ("QQQ", True) if o.answer == NOTHING else (o.answer, False)
 
 
-def _orders(res: EngineResult, final: Final) -> str:
-    """다음 거래일 시가에 실제로 낼 주문(주·월 적립의 판정일이 아닌 날에는 새 주문이 없을 수 있음)."""
-    items = []
+def _summary(res: EngineResult, final: Final, o: Outlook, alerts: list) -> Summary:
+    b, (pick, hold) = res.bar, _pick(o)
+    weights, c = {RESERVE if hold else pick: 1.0}, o.chances[pick]
+    chance = f"한 달 뒤 오를 가능성 {c.up}%, 떨어질 가능성 {c.down}%(과거에 비슷했던 {o.days:,}일 기준)"
+    headline = (f"아무것도 추천하지 않음: 가장 얌전한 QQQ도 {chance}." if hold else f"지금 {pick}를 사면 {chance}.")
+    basis = (f"오른 날이 떨어진 날보다 많고, 한 달 만에 {BIG_DROP}% 넘게 떨어진 날이 100번 중 {RISK_LIMIT}번 이하인 것 중 "
+             "가장 크게 움직이는 ETF(QQQ는 오른 날이 더 많기만 하면 됨). 지표 규칙은 참고용입니다.")
+    orders = []
     for x in final.actions:
         if x.kind == "정기 적립":
-            if res.frequency == DAILY or x.split.get("TQQQ", 0) <= 0:
-                items.append(f"이번 적립분 {weights_text(x.split)}")
-            else:
-                rest = {k: v for k, v in x.split.items() if k != "TQQQ" and v > 1e-9}
-                if rest:
-                    items.append(f"이번 적립분 중 {weights_text(rest)}")
-                if res.period.tqqq_status == "눌림일 신호":
-                    items.append(f"TQQQ {x.split['TQQQ']:.0%}(오늘이 눌림일)")
-                else:
-                    items.append(f"TQQQ {x.split['TQQQ']:.0%}는 일봉 RSI 30–45 눌림일까지 대기")
-        elif x.kind.startswith("투매 확인") and set(x.split) == {RESERVE}:
-            items.append(f"{x.kind}: TQQQ 비중 상한으로 집행하지 않음(대기자금 유지)")
-        else:
+            orders.append(f"이번 적립분 {weights_text(weights)}")
+        elif x.kind.startswith(("투매 확인", "회복 확인")):
             amount = f"{x.source} 전액" if x.fraction >= 1 - 1e-9 else f"{x.source}의 {_frac(x.fraction)}"
-            items.append(f"{x.kind}: {amount} → {weights_text(x.split)}")
-    if not items:
-        return (f"새 주문 없음({cal.fmt_md(res.period.judge_date)} 판정분은 이미 집행했거나 TQQQ 몫이 눌림일을 기다리는 중)")
-    return "; ".join(items)
+            orders.append(f"{x.kind}: {amount} → {weights_text(weights)}")
+    lines = [
+        ("기준 종가", f"{cal.fmt_ymd(b.d)} 미국 정규장 마감"),
+        ("지금 사면 한 달 뒤 오른 비율", " · ".join(f"{sym} {x.up}%" for sym, x in o.chances.items())),
+        (f"한 달 만에 {BIG_DROP}% 넘게 떨어진 비율", " · ".join(f"{sym} {x.big_drop}%" for sym, x in o.chances.items())),
+        ("지표(참고)", f"{res.state} · 이격도 {f1(b.disp)} · 일봉 RSI {f1(b.rsi_d)} · 주봉 RSI {f1(b.rsi_w)} · VXN {f2(b.vxn)}"),
+    ]
+    return Summary(pick, hold, weights, headline, basis, "; ".join(orders) or "새 주문 없음(다음 판정일까지 기다림)", lines, alerts)
 
 
 def _frac(x: float) -> str:
@@ -335,6 +307,21 @@ def _frac(x: float) -> str:
     if abs(x - 0.5) < 1e-9:
         return "1/2"
     return f"{x:.0%}" if x < 1 - 1e-9 else "전액"
+
+
+def _section_chances(o: Outlook) -> Section:
+    rows = [[sym, f"{c.up}%", f"{c.down}%", f"{c.big_drop}%", f"+{c.gain:.1f}% / -{c.loss:.1f}%", sp(c.average), f"{c.usual_up}%"]
+            for sym, c in o.chances.items()]
+    table = Table(["지금 사면", "한 달 뒤 오름", "떨어짐", f"{BIG_DROP}% 넘게 떨어짐", "오를 때 / 떨어질 때 평균", "전체 평균", "평소 오름"], rows,
+                  f"{cal.fmt_ymd(o.day)} 종가와 비슷했던 {o.days:,}일을 {o.since}년부터 찾아 {MONTH}거래일 뒤를 센 값입니다"
+                  "(달러·배당 포함, 세금·수수료·환율 제외).")
+    return Section("0. 오늘의 답을 정한 방법", [table, [
+        f"비슷한 날: QQQ의 200일 평균 대비 위치(오늘 {sp(o.gap)})와 최근 20일 실현변동성(오늘 연 {o.shake:.1f}%)이 가장 가까운 날.",
+        f"고르는 법: 오른 날이 더 많고 {BIG_DROP}% 넘게 떨어진 날이 {RISK_LIMIT}% 이하인 것 중 가장 크게 움직이는 ETF. QQQ는 오른 날이 더 많기만 "
+        "하면 되고, QQQ도 아니면 추천하지 않습니다.",
+        "QLD(2006년)·TQQQ(2010년)가 생기기 전은 QQQ의 하루 변화에 2배·3배를 곱하고 비용을 뺀 값으로 채웠습니다.",
+        "1번부터는 참고용 지표 규칙(이격도·RSI·VXN)입니다. 오늘의 답을 정하지는 않고, 모아 둔 대기자금을 언제 얼마씩 꺼낼지에만 씁니다.",
+    ]])
 
 
 def _section_prices(rel: Relationship) -> Section:
@@ -529,10 +516,10 @@ def _section_combine(res: EngineResult, final: Final, holdings: Optional[Holding
     else:
         steps.append("TQQQ 비중 상한: 보유 수량(HOLDINGS)과 상한(TQQQ_WEIGHT_CAP)이 설정되지 않아 점검을 생략했습니다.")
     if hold:
-        steps.append("선정: 규칙상 이번 적립분은 매수하지 않고 대기자금으로 모읍니다. 세 ETF 중 하나를 꼭 고른다면 변동성·차입 비용이 "
+        steps.append("지표 규칙의 선정(참고): 규칙상 이번 적립분은 매수하지 않고 대기자금으로 모읍니다. 세 ETF 중 하나를 꼭 고른다면 변동성·차입 비용이 "
                      "가장 작은 QQQ가 상대적으로 가장 덜 불리합니다.")
     else:
-        steps.append(f"선정: {pick} — {final.basis}.")
+        steps.append(f"지표 규칙의 선정(참고): {pick} — {final.basis}.")
     blocks: list = [steps]
     B = settings.dca_amount
     rows = []
@@ -571,7 +558,7 @@ def _section_combine(res: EngineResult, final: Final, holdings: Optional[Holding
             items.append(f"{x.kind}: {x.source}의 {_frac(x.fraction)}{amount} → {weights_text(x.split)}. {x.note}")
         blocks.append("오늘 종가로 생긴 추가 집행")
         blocks.append(items)
-    return Section("3. 결합 규칙 적용 과정과 오늘의 선정", blocks)
+    return Section("3. 지표 규칙으로 보면(참고)", blocks)
 
 
 def _section_reserve(res: EngineResult, settings) -> Section:
@@ -683,7 +670,7 @@ def _section_watch(res: EngineResult) -> Section:
         if res.trigger is not None and res.trigger.active:
             items.append(f"일봉 RSI {p.rsi_floor:g} 미만 마감이면 투매 확인 분할분 집행을 30 이상 마감까지 미룹니다.")
         items.append("VXN 구간(18·21·25)은 OFF 국면의 배분을 바꾸지 않습니다. ON으로 돌아온 뒤부터 다시 적용됩니다.")
-    return Section("5. 판단이 바뀌는 조건(다음에 볼 것)", [items])
+    return Section("5. 지표 규칙이 바뀌는 조건(참고)", [items])
 
 
 ROUTINE_EVENTS = ("TQQQ 집행", "TQQQ 눌림일", "TQQQ 보류")
@@ -695,7 +682,7 @@ def _section_recent(res: EngineResult) -> Section:
         pick = f"{s.pick}(보류)" if s.hold else s.pick
         rows.append([cal.fmt_md(s.d), s.state, f1(s.disp), f2(s.vxn), f"{s.m:g}", pick, ", ".join(s.tags) or ""])
     table = Table(["날짜", "상태", "이격도", "VXN", "m", "선정", "이벤트"], rows,
-                  "같은 규칙을 과거 종가에 적용한 결과입니다(m은 그날 적용 중인 TQQQ 배수).")
+                  "참고용 지표 규칙을 과거 종가에 적용한 결과라 오늘의 답과 다를 수 있습니다(m은 그날 적용 중인 TQQQ 배수).")
     window = [e for e in res.events if (res.bar.d - e.d).days <= 180 and e.kind != "시작"]
     key = [e for e in window if e.kind not in ROUTINE_EVENTS]            # 상태 전환·투매 확인·회복 확인은 모두 싣고
     routine = [e for e in window if e.kind in ROUTINE_EVENTS][-4:]      # 주·월 적립의 일상 집행 기록은 최근 4건만
@@ -720,20 +707,21 @@ def _section_data(settings, session: cal.SessionInfo, market: MarketData, res: E
     return Section("7. 데이터와 계산 기준", [items])
 
 
-def _json_data(settings, session, market, res: EngineResult, rel: Relationship, final: Final, holdings,
-               next_session: date, easy: EasyMail) -> dict:
-    b = res.bar
+def _json_data(report: Report, session, market, res: EngineResult, rel: Relationship, final: Final, holdings,
+               next_session: date, o: Outlook) -> dict:
+    b, today = res.bar, report.summary
     return {
         "date": b.d.isoformat(),
         "generated_kst": session.now_kst.isoformat(timespec="seconds"),
         "holiday": session.holiday,
         "next_session": next_session.isoformat(),
-        "recommendation": {"title": easy.title, "percent": easy.percent,
-                           "similar_days": easy.sureness.days if easy.sureness else None,
-                           "same_answer_days": easy.sureness.same if easy.sureness else None},
-        "pick": final.pick,
-        "hold": final.hold,
-        "pick_basis": final.basis,
+        "recommendation": {"title": report.easy.title, "answer": o.answer, "percent": o.percent, "judged": o.day.isoformat(),
+                           "similar_days": o.days, "since": o.since, "gap": o.gap, "shake": o.shake,
+                           "chances": {sym: asdict(c) for sym, c in o.chances.items()}},
+        "pick": today.pick,
+        "hold": today.hold,
+        "weights": today.weights,
+        "indicator_rule": {"pick": final.pick, "hold": final.hold, "basis": final.basis, "weights": final.weights},
         "state": res.state,
         "state_since": res.state_since.isoformat(),
         "frequency": res.frequency,
@@ -741,7 +729,6 @@ def _json_data(settings, session, market, res: EngineResult, rel: Relationship, 
         "m": res.period.alloc.m,
         "dest": res.period.alloc.dest,
         "binding": res.period.alloc.binding,
-        "weights": final.weights,
         "period_view": final.period_view,
         "cap_applied": final.cap_applied,
         "tqqq_weight": holdings.tqqq_weight if holdings else None,
@@ -759,19 +746,19 @@ def _json_data(settings, session, market, res: EngineResult, rel: Relationship, 
 
 
 # ── 렌더링 ─────────────────────────────────────────────────────────────────
+NOW_TITLE = "지금 사면 어떻게 될까요?"
 PRICES_TITLE = "QQQ, QLD, TQQQ가 뭐예요?"
-
-
-def _meaning_title(m: EasyMail) -> str:
-    return "숫자는 왜 없나요?" if m.percent is None else f"{m.percent}%는 무슨 뜻이에요?"
 
 
 def render_text(r: Report) -> str:
     m = r.easy
-    lines = [r.subject, "", f"오늘의 답: {m.title}", m.summary, *(f"! {x}" for x in m.notices), m.asof, "", "■ 왜 그럴까요?"]
-    lines += [f"- {x.name} {x.color}{' (가장 큰 이유)' if x.main else ''}: {x.text}" for x in m.lights]
-    lines += [m.rule, "", "■ 오늘 할 일", *(f"- {x}" for x in m.todo), "", f"■ {m.change[0]}", m.change[1],
-              "", f"■ {_meaning_title(m)}", m.meaning, "", f"■ {PRICES_TITLE}"]
+    lines = [r.subject, "", f"오늘의 답: {m.title}", m.summary, *([m.caution] if m.caution else []),
+             *(f"! {x}" for x in m.notices), m.asof, "", f"■ {NOW_TITLE}", m.method]
+    for x in m.rows:
+        lines += [f"- 지금 {x.symbol}를 사면 → 100번 중 {x.up}번 올랐어요. {x.down}번은 떨어졌어요."
+                  + (" (오늘의 추천)" if x.picked else ""), f"  {x.detail}"]
+    lines += ["", f"■ {m.why_title}", *(f"- {x}" for x in m.why), "", "■ 오늘 할 일", *(f"- {x}" for x in m.todo),
+              "", f"■ {m.percent}%는 무슨 뜻이에요?", m.meaning, "", f"■ {PRICES_TITLE}"]
     lines += [f"- {name}: {about} — {close}{f' ({move})' if move else ''}" for name, about, close, move in m.prices]
     lines += ["", m.footer, "", "", encode_app_block(r.app), ""]
     return "\n".join(lines)
@@ -783,28 +770,35 @@ def _e(x) -> str:
 
 def render_html(r: Report) -> str:
     m = r.easy
-    color = "#475467" if m.answer == NOTHING else "#175CD3"
-    head, _, number = m.title.rpartition(" ") if m.percent is not None else (m.title, "", "")
-    card = "background:#FFFFFF;border:1px solid #EAECF0;border-radius:14px;padding:18px 20px;margin-top:12px;"
+    head, _, number = m.title.rpartition(" ")
+    line, gray = "border-top:1px solid #EAECF0;", "color:#475467;"
 
-    def section(title: str, *body: str) -> str:
-        return f"<div style=\"font-size:18px;font-weight:700;margin-bottom:8px;\">{_e(title)}</div>" + "".join(body)
+    def card(title: str, *body: str) -> str:
+        return ("<div style=\"background:#FFFFFF;border:1px solid #EAECF0;border-radius:14px;padding:18px 20px;margin-top:12px;\">"
+                + (f"<div style=\"font-size:18px;font-weight:700;margin-bottom:8px;\">{_e(title)}</div>" if title else "")
+                + "".join(body) + "</div>")
 
     def text(x: str, style: str = "") -> str:
         return f"<div style=\"font-size:16px;{style}\">{_e(x)}</div>"
 
-    def light(x) -> str:
-        lamp, ink = LIGHT_COLOR[x.color]
-        badge = ("<span style=\"margin-left:8px;padding:2px 8px;border-radius:999px;background:#F2F4F7;color:#344054;"
-                 "font-size:12px;\">가장 큰 이유</span>") if x.main else ""
-        return (f"<div style=\"margin:0 0 12px;\"><span style=\"display:inline-block;width:14px;height:14px;border-radius:50%;"
-                f"background:{lamp};vertical-align:-1px;\"></span> <b style=\"font-size:16px;\">{_e(x.name)}</b> "
-                f"<span style=\"font-size:14px;font-weight:600;color:{ink};\">{_e(x.color)}</span>{badge}{text(x.text)}</div>")
+    def bar(x) -> str:
+        part = "height:26px;padding:0 8px;font-size:13px;font-weight:600;color:#FFFFFF;white-space:nowrap;"
+        return ("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" "
+                "style=\"width:100%;table-layout:fixed;margin:6px 0;\"><tr>"
+                f"<td width=\"{x.up}%\" style=\"{part}background:{UP};border-radius:4px 0 0 4px;border-right:2px solid #FFFFFF;\">"
+                f"오름 {x.up}%</td><td width=\"{x.down}%\" align=\"right\" style=\"{part}background:{DOWN};"
+                f"border-radius:0 4px 4px 0;\">떨어짐 {x.down}%</td></tr></table>")
 
-    cell = "padding:8px 0;border-top:1px solid #EAECF0;vertical-align:top;"
-    small = "font-size:13px;color:#475467;"
-    prices = "".join(f"<tr><td style=\"{cell}font-size:15px;\"><b>{_e(name)}</b><div style=\"{small}\">{_e(about)}</div></td>"
-                     f"<td style=\"{cell}font-size:15px;text-align:right;white-space:nowrap;\">{_e(close)}"
+    def row(x) -> str:
+        badge = ("<span style=\"margin-left:8px;padding:2px 9px;border-radius:999px;background:#101828;color:#FFFFFF;"
+                 "font-size:12px;font-weight:600;white-space:nowrap;\">오늘의 추천</span>") if x.picked else ""
+        return (f"<div style=\"{line}margin-top:12px;padding-top:12px;\"><div style=\"font-size:16px;\">지금 <b>{_e(x.symbol)}</b>를 사면{badge}</div>"
+                f"<div style=\"font-size:19px;font-weight:700;\">100번 중 {x.up}번 올랐어요</div>{bar(x)}"
+                f"<div style=\"font-size:14px;{gray}\">{_e(x.detail)}</div></div>")
+
+    cell, small = f"padding:8px 0;{line}vertical-align:top;font-size:15px;", f"font-size:13px;{gray}"
+    prices = "".join(f"<tr><td style=\"{cell}\"><b>{_e(name)}</b><div style=\"{small}\">{_e(about)}</div></td>"
+                     f"<td style=\"{cell}text-align:right;white-space:nowrap;\">{_e(close)}"
                      f"<div style=\"{small}\">{_e(move)}</div></td></tr>" for name, about, close, move in m.prices)
     notices = "".join("<div style=\"margin-top:12px;padding:10px 12px;background:#FFFAEB;border:1px solid #FEDF89;border-radius:10px;"
                       f"font-size:15px;color:#7A2E0E;\">{_e(x)}</div>" for x in m.notices)
@@ -814,17 +808,17 @@ def render_html(r: Report) -> str:
         f"<title>{_e(r.subject)}</title></head><body style=\"margin:0;padding:0;background:#F2F4F7;\">"
         "<div style=\"max-width:560px;margin:0 auto;padding:12px;font-family:'Apple SD Gothic Neo','Malgun Gothic',"
         "'Noto Sans KR',Arial,sans-serif;color:#101828;line-height:1.6;word-break:keep-all;\">",
-        f"<div style=\"{card}\"><div style=\"font-size:15px;color:#475467;\">오늘의 답</div>"
-        f"<div style=\"font-size:30px;font-weight:800;line-height:1.35;color:{color};\">{_e(head)} "
-        f"<span style=\"white-space:nowrap;\">{_e(number)}</span></div>"
-        f"<div style=\"margin-top:6px;font-size:18px;font-weight:600;\">{_e(m.summary)}</div>{notices}"
-        f"<div style=\"margin-top:10px;font-size:13px;color:#667085;\">{_e(m.asof)}</div></div>",
-        f"<div style=\"{card}\">" + section("왜 그럴까요?", *(light(x) for x in m.lights), text(m.rule, "font-weight:600;")) + "</div>",
-        f"<div style=\"{card}\">" + section("오늘 할 일", *(text(x, "margin-bottom:6px;") for x in m.todo))
-        + "<div style=\"height:14px;\"></div>" + section(m.change[0], text(m.change[1])) + "</div>",
-        f"<div style=\"{card}\">" + section(_meaning_title(m), text(m.meaning)) + "</div>",
-        f"<div style=\"{card}\">" + section(PRICES_TITLE, "<table role=\"presentation\" style=\"width:100%;border-collapse:collapse;\">"
-                                          f"{prices}</table>") + "</div>",
+        card("", f"<div style=\"font-size:15px;{gray}\">오늘의 답</div>"
+                 f"<div style=\"font-size:30px;font-weight:800;line-height:1.35;\">{_e(head)} "
+                 f"<span style=\"white-space:nowrap;\">{_e(number)}</span></div>"
+                 f"<div style=\"margin-top:6px;font-size:18px;font-weight:600;\">{_e(m.summary)}</div>"
+                 + (text(m.caution, "margin-top:8px;") if m.caution else "") + notices
+                 + f"<div style=\"margin-top:10px;font-size:13px;color:#667085;\">{_e(m.asof)}</div>"),
+        card(NOW_TITLE, f"<div style=\"font-size:14px;{gray}\">{_e(m.method)}</div>", *(row(x) for x in m.rows)),
+        card(m.why_title, *(text(x, "margin-bottom:8px;") for x in m.why)),
+        card("오늘 할 일", *(text(x, "margin-bottom:6px;") for x in m.todo)),
+        card(f"{m.percent}%는 무슨 뜻이에요?", text(m.meaning)),
+        card(PRICES_TITLE, f"<table role=\"presentation\" style=\"width:100%;border-collapse:collapse;\">{prices}</table>"),
         f"<p style=\"font-size:12px;color:#667085;margin:14px 6px;\">{_e(m.footer)}</p>",
         "</div></body></html>",
     ])

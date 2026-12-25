@@ -73,6 +73,17 @@ def pct_change(a: float, b: float) -> float:
     return (b / a - 1.0) * 100.0
 
 
+def rolling_vol(closes: Sequence[float], n: int) -> list:
+    """날마다 최근 n개 일간 로그수익률의 연율화 표준편차(%). 앞쪽 n개는 None. 마지막 값은 realized_vol 과 같습니다."""
+    rets = [math.log(b / a) for a, b in zip(closes, closes[1:])]
+    out: list = [None] * len(closes)
+    for i in range(n, len(closes)):
+        window = rets[i - n:i]
+        mean = sum(window) / n
+        out[i] = math.sqrt(sum((r - mean) ** 2 for r in window) / n * 252) * 100.0
+    return out
+
+
 def realized_vol(closes: Sequence[float], n: int) -> Optional[float]:
     """최근 n개 일간 로그수익률의 연율화 표준편차(%). 데이터가 모자라면 None."""
     if len(closes) < n + 1:
